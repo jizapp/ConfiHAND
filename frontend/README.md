@@ -1,1 +1,129 @@
 # ConfiHAND Frontend
+
+Web app for ConfiHAND, an encrypted Rock Paper Scissors game on Zama fhEVM (Sepolia testnet).
+Next.js (App Router) + TypeScript, wagmi + viem + RainbowKit, Zama SDK v3, next-intl (EN/FR), Tailwind + shadcn/ui.
+
+## Setup
+
+### Requirements
+
+- Node.js 22 or later, npm 10 or later
+- An [Infura](https://app.infura.io) API key with Sepolia enabled
+- A WalletConnect (Reown) project id from [cloud.reown.com](https://cloud.reown.com)
+- A wallet (MetaMask, Rabby, Coinbase Wallet or any WalletConnect wallet) with Sepolia test ETH
+
+### Install
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local   # then fill in the values below
+```
+
+### Environment variables (`.env.local`)
+
+| Variable | Description |
+|---|---|
+| `NEXT_PUBLIC_CHAIN_ID` | `11155111` (Sepolia, the only supported chain) |
+| `NEXT_PUBLIC_FACTORY_ADDRESS` | `RPSFactory` address on Sepolia |
+| `NEXT_PUBLIC_FACTORY_DEPLOY_BLOCK` | Factory deploy block: the first block scanned for `MatchCreated` logs |
+| `NEXT_PUBLIC_INFURA_KEY` | Infura API key (HTTPS for reads and writes, WebSocket for live events) |
+| `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | WalletConnect / Reown project id |
+| `NEXT_PUBLIC_ENABLE_DEBUG` | `true` renders the developer page `/debug` (factory values, Zama encryption test). Anything else: 404 |
+
+`.env.local` is git-ignored. Never commit it. All these values are `NEXT_PUBLIC_*`: they are inlined into the
+browser bundle at build time, so never put a private key or any secret in them. After changing one, restart
+`npm run dev` (or rebuild).
+
+#### About the Infura key
+
+The Infura key is visible in the browser. That is normal for a dApp: protect it in the Infura dashboard
+(API key > Settings > Allowlists):
+
+- **HTTP headers / Origins**: allow only your production domain and `http://localhost:3000`.
+- **Contract addresses**: leave this allowlist **empty**. Every match is a new contract (a clone) at a new address,
+  and the Zama SDK also reads Zama's own contracts: a contract allowlist would block them.
+
+The key needs two networks enabled in the Infura dashboard:
+
+- **Ethereum Sepolia**: the game (reads, writes, live events).
+- **Ethereum Mainnet**: ENS name resolution only (read-only, in `src/config/ens.ts`). The wallet is never asked
+  to switch to mainnet and nothing is sent there.
+
+Infura limits `eth_getLogs` to 10,000 blocks per request: "My matches" scans in 10,000-block chunks and caches the
+result in localStorage, so after the first visit only new blocks are scanned.
+
+#### Infura usage (credits)
+
+The key is shared by every visitor, so each open page must stay cheap. Reads are event-driven:
+
+- one WebSocket subscription per match page; every match event re-reads the state (one multicall);
+- re-read on focus, after my own transactions, when a dropped subscription is renewed, and every 2.5 min
+  while the tab is visible;
+- match logs are fetched again only when the state changed;
+- hidden tabs make no call at all (subscription closed, timers paused, a tab opened in the background
+  loads when it is shown);
+- the chain clock reads a block 3 times at load and then every 3 min (no `newHeads` subscription), and
+  counts locally in between.
+
+#### Public RPC fallbacks
+
+When Infura refuses a request (daily quota, rate limit, network error), the same request is retried on public
+Sepolia RPCs, in order: PublicNode, then Tenderly (ENS on mainnet: PublicNode). A revert or a wallet rejection is
+never retried elsewhere. Change the list with `NEXT_PUBLIC_FALLBACK_RPC_URLS` /
+`NEXT_PUBLIC_FALLBACK_MAINNET_RPC_URLS` (comma-separated https URLs, `off` to disable).
+
+- Live events need the Infura WebSocket. While the subscription is down, the match page re-reads every 15 s
+  instead of every 2.5 min, until the subscription has been stable for a minute.
+- The Zama SDK reads the chain through the same client (an EIP-1193 provider in `src/config/zama.ts`), so it
+  gets the same fallbacks and its calls are counted on `/debug`.
+- Public RPCs see the visitor's IP address and which matches are read; they have no SLA.
+- Checked endpoints: Ankr now requires an API key, 1RPC limits `eth_getLogs` to 50 blocks, dRPC has no free Sepolia,
+  rpc.sepolia.org is down.
+
+To measure: set `NEXT_PUBLIC_ENABLE_DEBUG=true` and open `/debug`. The "RPC calls" card adds up the calls of
+every tab of the browser, by method, since its last reset (Zama SDK calls are not counted).
+
+#### About the WalletConnect (Reown) project id
+
+On page load, the WalletConnect code fetches the project configuration from Reown, sending the project id and
+the page's origin. If the console shows:
+
+```
+[Reown Config] Failed to fetch remote project configuration. Using local/default values. Error: HTTP status code: 403
+```
+
+Reown refused the request. The page still works and injected wallets (MetaMask, Rabby, Coinbase) still connect,
+but **WalletConnect (mobile wallets, QR code) does not**. Two causes:
+
+1. **Invalid project id**: `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` is empty or a placeholder. A real id is
+   32 hex characters, copied from the project page on [cloud.reown.com](https://cloud.reown.com).
+2. **Origin not allowed**: the project's **Domains** allowlist on cloud.reown.com does not contain the current
+   origin. Add `localhost` for development.
+
+**Before going to production**, add the production domain (and any Vercel preview domain you use, e.g.
+`your-app.vercel.app`) to the Reown Domains allowlist, set the variable in the Vercel project settings, and
+redeploy. `NEXT_PUBLIC_*` values are inlined at build time, so a new value needs a rebuild, not just a restart.
+
+### Run
+
+```bash
+npm run dev        # http://localhost:3000 (English), http://localhost:3000/fr (French)
+```
+
+With `NEXT_PUBLIC_ENABLE_DEBUG=true`, open `http://localhost:3000/debug` to check the factory values.
+`MIN_ACCEPT_TIMEOUT` must be `30`: `600` means the address points to an old factory deployment.
+
+### Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` / `npm start` | Production build / serve it |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Generates Next.js route types, then `tsc --noEmit` |
+| `npm test` | Vitest unit tests |
+| `npm run format` | Prettier |
+| `npm run abi` | Regenerates `src/abi/rpsFactory.ts` and `src/abi/rpsMatch.ts` from `../smartcontracts/out/*.json` (read only) |
+
+After any contract change: run `forge build` in `smartcontracts/`, then `npm run abi` here. Never edit `src/abi/` by hand.

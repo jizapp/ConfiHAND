@@ -1,0 +1,488 @@
+{
+  "Metadata": {
+    "title": "ConfiHAND",
+    "description": "Encrypted Rock Paper Scissors on Zama fhEVM."
+  },
+  "Header": {
+    "home": "ConfiHAND home",
+    "newMatch": "New match",
+    "myMatches": "My matches",
+    "language": "Language",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System"
+  },
+  "Locale": {
+    "en": "English",
+    "fr": "Français"
+  },
+  "Footer": {
+    "testnet": "Beta version. Sepolia testnet only. Test ETH has no value."
+  },
+  "Network": {
+    "wrong": "Your wallet is on the wrong network. ConfiHAND runs on Sepolia.",
+    "switch": "Switch to Sepolia",
+    "switching": "Switching…"
+  },
+  "Landing": {
+    "slogan": "Rock, Paper, Scissors… shoot!<br></br>Now try it <accent>onchain</accent> with",
+    "tagline": "The <confi>Confi</confi>dential <k>HAND</k>",
+    "intro": "Your move stays encrypted on-chain until both players have played. Nobody can peek, not even the blockchain.",
+    "playFriend": "Play vs a friend",
+    "playBlockchain": "Play vs the blockchain",
+    "how": {
+      "rulesTitle": "The rules you already know",
+      "beats": "beats",
+      "rules": {
+        "rock": "Rock crushes scissors",
+        "paper": "Paper covers rock",
+        "scissors": "Scissors cut paper"
+      },
+      "drawTitle": "Same hands? It's a draw",
+      "drawBody": "The round is replayed.",
+      "goalTitle": "First to the target wins",
+      "goalBody": "The match creator sets the number of rounds to win to take the match.",
+      "stepsTitle": "How a round works",
+      "steps": {
+        "pick": {
+          "title": "Pick your hand",
+          "body": "Your move is encrypted in your browser before it leaves. Only the encrypted value is sent onchain."
+        },
+        "hidden": {
+          "title": "Nobody can peek",
+          "body": "The contract keeps both moves encrypted. Your opponent, the validators, even us: nobody can read them. Against the blockchain, its move is a random number drawn already encrypted."
+        },
+        "reveal": {
+          "title": "Reveal together",
+          "body": "Once both players have played, the two moves are decrypted at the same time. The contract checks the decryption proof, then scores the round."
+        }
+      },
+      "modesTitle": "Two ways to play",
+      "modes": {
+        "friend": {
+          "title": "Vs a friend",
+          "body": "Invite a friend with a link, or create a match for two other players. Once the match is accepted, each round is played and the hands are revealed together.",
+          "cta": "Challenge a friend"
+        },
+        "solo": {
+          "title": "Solo vs the blockchain",
+          "body": "No need to wait for anyone: the blockchain plays a random move, drawn encrypted in the same transaction as yours.",
+          "cta": "Play solo"
+        }
+      },
+      "gameModesTitle": "Two match modes",
+      "gameModes": {
+        "enjoy": {
+          "title": "Enjoy",
+          "tag": "Just for the fun of winning",
+          "p1": "No prize pool: you play for glory.",
+          "p2": "Only the small match creation fee and the network gas are paid."
+        },
+        "friction": {
+          "title": "Friction",
+          "tag": "A sponsored competition",
+          "p1": "Like a sponsored tournament: the prize is put up by the creator and sponsors, not by the players.",
+          "p2": "Anyone can sponsor the match and make the prize grow.",
+          "p3": "The winner takes the prize, minus a small app fee.",
+          "p4": "If the match is cancelled, or the blockchain wins a Solo match, every sponsor gets a full refund."
+        }
+      },
+      "zamaTitle": "How your moves stay secret",
+      "zamaBody": "ConfiHAND uses <zama>Zama</zama>'s fhEVM. Fully Homomorphic Encryption (FHE) lets a smartcontract store and work on encrypted data without ever seeing it, so the game stays fair without trusting anyone."
+    }
+  },
+  "Fhe": {
+    "loading": "Loading encryption…"
+  },
+  "Time": {
+    "elapsed": "Now",
+    "daysAndClock": "{days}d {clock}"
+  },
+  "Tx": {
+    "pending": "Transaction sent. Waiting for confirmation…",
+    "success": "Transaction confirmed.",
+    "viewOnEtherscan": "View on Etherscan",
+    "connect": "Connect wallet",
+    "createPending": "Creating your match…",
+    "createSuccess": "Match created!",
+    "acceptSuccess": "Match accepted.",
+    "cancelSuccess": "Match cancelled.",
+    "timeoutSuccess": "Timeout claimed. The match is over.",
+    "claimSuccess": "Rewards sent to your wallet.",
+    "refundSuccess": "Refund sent to your wallet.",
+    "fundSuccess": "Thanks for sponsoring!",
+    "movePending": "Sending your encrypted move…",
+    "moveSuccess": "Move played. It stays encrypted until both players have played.",
+    "revealPending": "Revealing the round…",
+    "revealSuccess": "Round revealed."
+  },
+  "Errors": {
+    "factoryNotActive": "Match creation is paused for now.",
+    "wrongAmount": "Wrong amount sent. Please reload and try again.",
+    "checkPlayers": "Check the player addresses.",
+    "durationOutOfRange": "A duration is out of the allowed range.",
+    "startTooEarly": "Start time is too early; it was adjusted, please confirm again.",
+    "endBeforeStart": "End time must be after start time.",
+    "winsOutOfRange": "Choose a number of wins within the allowed range.",
+    "contributionTooSmall": "Minimum contribution is 0.001 ETH.",
+    "tooManySponsors": "This match already has 50 sponsors.",
+    "fundingClosed": "This match no longer accepts funding.",
+    "notOpen": "This match is no longer open.",
+    "acceptanceClosed": "The acceptance window has closed.",
+    "alreadyAccepted": "You already accepted this match.",
+    "notPlayer": "You are not a player in this match.",
+    "movesNotOpen": "Moves are not open right now.",
+    "alreadyMoved": "You already played this round.",
+    "tooLate": "The move deadline has passed.",
+    "matchExpired": "This match passed its end time. It can only be cancelled.",
+    "alreadyRevealed": "Round already revealed by your opponent.",
+    "noTimeout": "No timeout can be claimed now.",
+    "cannotCancel": "Only the creator can cancel, and only before both players accept.",
+    "notAvailableYet": "This action is not available yet.",
+    "noRewards": "No rewards to claim.",
+    "noRefund": "No refund available.",
+    "nothingToSweep": "Nothing to sweep.",
+    "transferFailed": "The ETH transfer failed. Please try again later.",
+    "notOwner": "Only the app owner can do this.",
+    "invalidAdminValue": "This value is not allowed.",
+    "invalidProof": "The encrypted data could not be verified. Please try again.",
+    "userRejected": "Transaction cancelled in your wallet.",
+    "insufficientFunds": "Not enough Sepolia ETH in your wallet.",
+    "wrongNetwork": "Switch your wallet to Sepolia first.",
+    "notConnected": "Connect your wallet first.",
+    "unknown": "Something went wrong. Please try again.",
+    "encryptionFailed": "Your move could not be encrypted. Nothing was sent. Please try again.",
+    "decryptionFailed": "The moves could not be decrypted. Please try again in a moment.",
+    "decryptionTimeout": "The network is taking too long to decrypt the moves. Please try again later.",
+    "handlesNotFound": "This round's encrypted moves were not found yet. Please try again in a moment."
+  },
+  "AddressInput": {
+    "placeholder": "0x… or name.eth",
+    "resolving": "Looking up the ENS name…",
+    "invalid": "Not a valid address or ENS name.",
+    "notFound": "This ENS name has no address."
+  },
+  "Create": {
+    "title": "Create a match",
+    "loadErrorTitle": "Could not load the game settings",
+    "loadError": "The network did not answer. Check your connection and reload the page.",
+    "pausedHelp": "The app owner has paused new matches. Existing matches keep running. Please come back later.",
+    "players": "Players",
+    "opponentFriend": "Vs a friend",
+    "opponentBlockchain": "Vs Blockchain (Solo)",
+    "iPlay": "I play",
+    "iOrganize": "Organize for others",
+    "playerA": "Player A",
+    "playerB": "Player B",
+    "friendAddress": "Your friend's address",
+    "player1": "Player 1",
+    "player2": "Player 2",
+    "me": "Me",
+    "player1Address": "Player 1's address",
+    "player2Address": "Player 2's address",
+    "blockchainName": "Blockchain",
+    "soloHelp": "You play against the blockchain. Its move is random and encrypted, drawn in the same transaction as yours.",
+    "mode": "Mode",
+    "modeEnjoy": "Enjoy",
+    "modeEnjoyHelp": "Just for fun, no money involved.",
+    "modeFriction": "Friction",
+    "modeFrictionHelp": "A prize pool funded by you and sponsors. The winner takes the pool minus a {fee} fee.",
+    "seed": "Your contribution to the pool (ETH, optional)",
+    "seedHelp": "0, or at least {min}.",
+    "soloFrictionHelp": "If you fund the pool yourself and win, you get it back minus the {fee} app fee. If the blockchain wins, every sponsor, including you, gets a full refund.",
+    "winsNeeded": "Wins needed",
+    "decrease": "Fewer wins",
+    "increase": "More wins",
+    "winsGoal": "The first player to win {count, plural, one {<b>#</b> round} other {<b>#</b> rounds}} wins the match",
+    "timing": "Timing",
+    "moveTimeout": "Time to answer a move",
+    "moveTimeoutHelp": "Starts at the first move of each round. A player who does not answer in time loses the match.",
+    "acceptTimeout": "Acceptance window",
+    "acceptTimeoutHelp": "The match starts after this window, even if both players accept earlier.",
+    "start": "Start",
+    "end": "End",
+    "resetDefault": "Reset",
+    "startDefaultHelp": "Default: right after the acceptance window.",
+    "endDefault2p": "Default: 24 h after the start.",
+    "endDefaultSolo": "Default: 2 h after the start.",
+    "submit": "Create match",
+    "submitting": "Creating…",
+    "fixErrors": "Please fix the highlighted fields.",
+    "errors": {
+      "paused": "Match creation is paused for now.",
+      "notConnected": "Connect your wallet to play.",
+      "playerMissing": "Enter an address or an ENS name.",
+      "playerInvalid": "This address cannot play.",
+      "samePlayer": "The two players must be different.",
+      "seedInvalid": "Enter an amount in ETH, for example 0.01.",
+      "seedTooSmall": "Leave it empty, or put at least {min}.",
+      "winsOutOfRange": "Choose a number of wins within the allowed range.",
+      "durationOutOfRange": "A duration is out of the allowed range.",
+      "startTooEarly": "The start must be after the acceptance window.",
+      "endBeforeStart": "End time must be after start time."
+    },
+    "summary": {
+      "title": "Summary",
+      "opponent": "Opponent",
+      "friend": "A friend",
+      "blockchain": "The blockchain",
+      "mode": "Mode",
+      "enjoy": "Enjoy",
+      "friction": "Friction",
+      "winsNeeded": "Format",
+      "firstTo": "First to {wins}",
+      "moveTimeout": "Time to answer",
+      "acceptTimeout": "Acceptance window",
+      "start": "Start",
+      "end": "End",
+      "creationFee": "Creation fee",
+      "seed": "Your contribution",
+      "sponsorshipFee": "Fee on the pool",
+      "total": "Total to pay",
+      "startNote": "Dates are in your local time. The match cannot start before the acceptance window ends."
+    }
+  },
+  "Match": {
+    "title": "Match",
+    "blockchain": "Blockchain",
+    "you": "You",
+    "opponent": "Opponent",
+    "playerA": "Player A",
+    "playerB": "Player B",
+    "player1": "Player 1",
+    "player2": "Player 2",
+    "vs": "vs",
+    "solo": "Solo",
+    "enjoy": "Enjoy",
+    "friction": "Friction",
+    "score": "Score",
+    "round": "Round",
+    "winsNeeded": "Wins needed",
+    "firstTo": "First to {count, plural, one {# win} other {# wins}}",
+    "roundN": "Round {round}",
+    "pool": "Pool",
+    "close": "Close",
+    "spectator": "You are watching this match.",
+    "errorDetails": "Technical details",
+    "loadError": "This match could not be loaded. Check your connection and reload the page.",
+    "unknownTitle": "Unknown match",
+    "unknownBody": "This address is not a ConfiHAND match created by our factory.",
+    "backToMatches": "Back to my matches",
+    "pickMove": "Pick your move",
+    "chooseMove": "Choose a move",
+    "playMove": "Play {move}",
+    "encryptedNote": "Your move is encrypted in your browser. Nobody can see it before both players have played.",
+    "state": {
+      "open": "Open",
+      "acceptClosed": "Not accepted",
+      "startCountdown": "Starting soon",
+      "pickMove": "Your turn",
+      "waitingOpponent": "Waiting",
+      "roundInProgress": "In progress",
+      "timeout": "Timeout",
+      "reveal": "Reveal",
+      "expired": "Expired",
+      "finished": "Finished",
+      "cancelled": "Cancelled"
+    },
+    "countdown": {
+      "acceptCloses": "Acceptance closes in",
+      "startsIn": "Starts in",
+      "moveDeadline": "Move deadline in",
+      "endsIn": "Match ends in"
+    },
+    "updating": "Updating the match…",
+    "revealStatus": {
+      "loadingHandles": "Finding the moves…",
+      "decrypting": "Decrypting…",
+      "waiting": "Waiting for the network…",
+      "sending": "Revealing…"
+    },
+    "actions": {
+      "accept": "Accept the match",
+      "cancelOpen": "Cancel the match",
+      "confirmCancel": "Confirm: cancel the match",
+      "expireOpen": "Close the match",
+      "cancelExpired": "Cancel the match",
+      "claimTimeout": "Claim the timeout",
+      "claimRewards": "Claim rewards",
+      "claimRewardsAmount": "Claim {amount}",
+      "claimRefund": "Get my refund"
+    },
+    "screens": {
+      "open": {
+        "title": "Waiting for players",
+        "body": "Both players must accept before the acceptance window closes.",
+        "accepted": "accepted",
+        "pending": "has not accepted yet",
+        "startAt": "Round 1 opens on {time}, even if both players accept earlier.",
+        "bodySolo": "Player A must accept before the acceptance window closes."
+      },
+      "acceptClosed": {
+        "title": "Acceptance window closed",
+        "body": "Not every player accepted in time. Anyone can close the match; sponsors can then get a refund.",
+        "bodySolo": "Player A did not accept in time. Anyone can close the match; sponsors can then get a refund."
+      },
+      "startCountdown": {
+        "title": "The match starts soon",
+        "body": "Round 1 opens on {time}."
+      },
+      "pickMove": {
+        "title": "Round {round}: Pick your move",
+        "body": "Your move stays encrypted until both players have played.",
+        "opponentMoved": "Your opponent has played. Answer before the deadline, or you lose the match.",
+        "locked": "Too close to the deadline: your move could arrive too late.",
+        "encrypting": "Encrypting your move…",
+        "sending": "Sending…",
+        "bodySolo": "The blockchain draws its random move in the same transaction as yours. Both stay encrypted until the reveal."
+      },
+      "waitingOpponent": {
+        "title": "Waiting for your opponent",
+        "youPlayed": "You played {move}.",
+        "submitted": "Move submitted.",
+        "body": "If your opponent does not play before the deadline, you win the match.",
+        "bodySolo": "The blockchain is playing."
+      },
+      "roundInProgress": {
+        "title": "Round {round} in progress",
+        "moved": "has played",
+        "notMoved": "has not played yet"
+      },
+      "timeout": {
+        "title": "Time is up",
+        "body": "<loser></loser> did not play in time. Anyone can claim the timeout: <winner></winner> wins the match."
+      },
+      "reveal": {
+        "title": "Round {round}: both players have played",
+        "body": "Reveal the moves to score the round. Anyone can do it.",
+        "bodyPrimary": "You played last: reveal the moves to score the round.",
+        "youPlayed": "You played {move}.",
+        "button": "Reveal the round",
+        "waiting": "The network is still preparing the moves for decryption ({seconds} s). This can take a few minutes.",
+        "titleSolo": "Round {round}: you and the blockchain have played",
+        "bodyPrimarySolo": "Reveal the moves to score the round."
+      },
+      "expired": {
+        "title": "Match expired",
+        "body": "The end time has passed before the match finished. Anyone can cancel it; sponsors can then get a refund."
+      },
+      "finished": {
+        "title": "Match finished",
+        "youWin": "You win the match!",
+        "youLose": "You lose the match",
+        "wins": "<winner></winner> wins!",
+        "score": "Final score: {a} – {b}",
+        "reward": "Your prize: {amount} (pool minus the {fee} fee).",
+        "transferFailed": "The prize transfer to the winner failed. {amount} stays in the match for now.",
+        "refund": "The blockchain won, so sponsors get their contribution back. Yours: {amount}.",
+        "youBeatBlockchain": "You beat the blockchain!",
+        "blockchainWinsMatch": "The blockchain wins the match",
+        "aBeatsBlockchain": "Player A beats the blockchain!",
+        "finalRound": "Final round",
+        "winner": "winner"
+      },
+      "cancelled": {
+        "title": "Match cancelled",
+        "body": "This match was cancelled. No winner.",
+        "refund": "This match was cancelled. You can get your contribution back: {amount}."
+      }
+    },
+    "history": {
+      "title": "Rounds",
+      "round": "Round {round}",
+      "win": "You win",
+      "lose": "You lose",
+      "draw": "Draw, replayed",
+      "aWins": "A wins",
+      "bWins": "B wins",
+      "invalid": "Invalid move",
+      "invalidMove": "Invalid move",
+      "beatBlockchain": "You win",
+      "blockchainWins": "Blockchain wins",
+      "aBeatsBlockchain": "A wins"
+    },
+    "result": {
+      "win": "You win the round!",
+      "lose": "You lose the round",
+      "draw": "Draw! The round is replayed.",
+      "aWins": "Player A wins the round",
+      "bWins": "Player B wins the round",
+      "invalid": "Invalid move: the match is over.",
+      "beatBlockchain": "You beat the blockchain!",
+      "blockchainWins": "The blockchain wins the round",
+      "aBeatsBlockchain": "Player A beats the blockchain",
+      "blockchainPlayed": "The blockchain played {move}."
+    },
+    "sponsors": {
+      "title": "Prize pool",
+      "help": "Anyone can add to the pool. The winner takes it minus a {fee} fee. If there is no winner, sponsors get a full refund.",
+      "pool": "Pool",
+      "count": "{count} / {max} sponsors",
+      "amount": "Your contribution (ETH)",
+      "min": "Minimum {min}.",
+      "tooSmall": "The minimum is {min}.",
+      "full": "This match already has {max} sponsors.",
+      "fund": "Sponsor the match"
+    }
+  },
+  "Share": {
+    "title": "Invite your opponent",
+    "help": "Send this link to your opponent and to anyone who wants to sponsor the match.",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "Dashboard": {
+    "title": "My matches",
+    "newMatch": "New match",
+    "refresh": "Refresh",
+    "loadError": "Some matches could not be loaded. They will appear on the next refresh.",
+    "connectPrompt": "Connect your wallet to see your matches.",
+    "connect": "Connect wallet",
+    "blockchain": "Blockchain",
+    "vs": "vs",
+    "enjoy": "Enjoy",
+    "friction": "Friction",
+    "score": "Score",
+    "round": "Round",
+    "firstTo": "First to",
+    "pool": "Pool",
+    "noMatches": "No matches yet.",
+    "createFirst": "Create a match",
+    "tabs": {
+      "invitations": "Invitations",
+      "toPlay": "To play",
+      "upcoming": "Upcoming",
+      "finished": "Finished",
+      "cancelled": "Cancelled"
+    },
+    "empty": {
+      "invitations": "No invitations waiting for you.",
+      "toPlay": "Nothing to play right now.",
+      "upcoming": "No upcoming matches.",
+      "finished": "No finished matches yet.",
+      "cancelled": "No cancelled matches."
+    },
+    "result": {
+      "won": "You won",
+      "lost": "You lost"
+    },
+    "badges": {
+      "yourTurn": "Your turn",
+      "reveal": "Reveal",
+      "claim": "Claim",
+      "expired": "Expired"
+    },
+    "countdown": {
+      "acceptCloses": "Acceptance closes in",
+      "startsIn": "Starts in",
+      "moveDeadline": "Move deadline in",
+      "endsIn": "Ends in"
+    }
+  },
+  "Moves": {
+    "rock": "Rock",
+    "paper": "Paper",
+    "scissors": "Scissors"
+  }
+}

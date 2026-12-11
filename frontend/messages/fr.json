@@ -1,0 +1,488 @@
+{
+  "Metadata": {
+    "title": "ConfiHAND",
+    "description": "Pierre-feuille-ciseaux chiffré sur Zama fhEVM."
+  },
+  "Header": {
+    "home": "Accueil ConfiHAND",
+    "newMatch": "Nouvelle partie",
+    "myMatches": "Mes parties",
+    "language": "Langue",
+    "theme": "Thème",
+    "themeLight": "Clair",
+    "themeDark": "Sombre",
+    "themeSystem": "Système"
+  },
+  "Locale": {
+    "en": "English",
+    "fr": "Français"
+  },
+  "Footer": {
+    "testnet": "Version bêta. Réseau de test Sepolia uniquement. Les ETH de test n'ont aucune valeur."
+  },
+  "Network": {
+    "wrong": "Ton portefeuille est sur le mauvais réseau. ConfiHAND fonctionne sur Sepolia.",
+    "switch": "Passer sur Sepolia",
+    "switching": "Changement…"
+  },
+  "Landing": {
+    "slogan": "Pierre, Feuille, Ciseaux… chifoumi !<br></br>Maintenant, essaie-le <accent>onchain</accent> avec",
+    "tagline": "La main <confi>confi</confi>dentielle",
+    "intro": "Ton coup reste chiffré on-chain jusqu'à ce que les deux joueurs aient joué. Personne ne peut tricher, pas même la blockchain.",
+    "playFriend": "Jouer contre un ami",
+    "playBlockchain": "Jouer contre la blockchain",
+    "how": {
+      "rulesTitle": "Les règles que tu connais déjà",
+      "beats": "bat",
+      "rules": {
+        "rock": "La pierre casse les ciseaux",
+        "paper": "La feuille enveloppe la pierre",
+        "scissors": "Les ciseaux coupent la feuille"
+      },
+      "drawTitle": "Même main ? Égalité",
+      "drawBody": "La manche est rejouée.",
+      "goalTitle": "Le premier à l’objectif gagne",
+      "goalBody": "Le créateur de la partie fixe le nombre de manches à gagner pour remporter la partie.",
+      "stepsTitle": "Comment se joue une manche",
+      "steps": {
+        "pick": {
+          "title": "Choisis ta main",
+          "body": "Ton coup est chiffré dans ton navigateur avant de partir. Seule la valeur chiffrée est envoyée onchain."
+        },
+        "hidden": {
+          "title": "Personne ne peut tricher",
+          "body": "Le contrat garde les deux coups chiffrés. Ton adversaire, les validateurs, même nous : personne ne peut les lire. Contre la blockchain, son coup est un nombre aléatoire tiré déjà chiffré."
+        },
+        "reveal": {
+          "title": "Révélation commune",
+          "body": "Quand les deux joueurs ont joué, les deux coups sont déchiffrés en même temps. Le contrat vérifie la preuve de déchiffrement, puis compte la manche."
+        }
+      },
+      "modesTitle": "Deux façons de jouer",
+      "modes": {
+        "friend": {
+          "title": "Contre un ami",
+          "body": "Invite un ami avec un lien, ou crée une partie pour deux autres joueurs. Une fois la partie acceptée, chaque manche est jouée et les mains sont révélées ensemble.",
+          "cta": "Défier un ami"
+        },
+        "solo": {
+          "title": "Solo contre la blockchain",
+          "body": "Pas besoin d’attendre quelqu’un : la blockchain joue un coup aléatoire, tiré chiffré dans la même transaction que le tien.",
+          "cta": "Jouer en solo"
+        }
+      },
+      "gameModesTitle": "Deux modes de partie",
+      "gameModes": {
+        "enjoy": {
+          "title": "Enjoy",
+          "tag": "Juste pour le plaisir de gagner",
+          "p1": "Pas de cagnotte : tu joues pour la gloire.",
+          "p2": "Seuls les petits frais de création de la partie et le gas du réseau sont payés."
+        },
+        "friction": {
+          "title": "Friction",
+          "tag": "Une compétition sponsorisée",
+          "p1": "Comme un tournoi sponsorisé : la récompense est offerte par le créateur et les sponsors, pas par les joueurs.",
+          "p2": "Tout le monde peut sponsoriser la partie et faire grandir la récompense.",
+          "p3": "Le gagnant remporte la récompense, moins de petits frais de l’application.",
+          "p4": "Si la partie est annulée, ou si la blockchain gagne une partie Solo, chaque sponsor est remboursé en totalité."
+        }
+      },
+      "zamaTitle": "Comment tes coups restent secrets",
+      "zamaBody": "ConfiHAND utilise le fhEVM de <zama>Zama</zama>. Le chiffrement totalement homomorphe (FHE) permet à un smartcontract de stocker et traiter des données chiffrées sans jamais les voir : le jeu reste équitable sans faire confiance à personne."
+    }
+  },
+  "Fhe": {
+    "loading": "Chargement du chiffrement…"
+  },
+  "Time": {
+    "elapsed": "Maintenant",
+    "daysAndClock": "{days} j {clock}"
+  },
+  "Tx": {
+    "pending": "Transaction envoyée. En attente de confirmation…",
+    "success": "Transaction confirmée.",
+    "viewOnEtherscan": "Voir sur Etherscan",
+    "connect": "Connecter le portefeuille",
+    "createPending": "Création de ta partie…",
+    "createSuccess": "Partie créée !",
+    "acceptSuccess": "Partie acceptée.",
+    "cancelSuccess": "Partie annulée.",
+    "timeoutSuccess": "Dépassement de délai réclamé. La partie est terminée.",
+    "claimSuccess": "Gains envoyés sur ton portefeuille.",
+    "refundSuccess": "Remboursement envoyé sur ton portefeuille.",
+    "fundSuccess": "Merci pour ton soutien !",
+    "movePending": "Envoi de ton coup chiffré…",
+    "moveSuccess": "Coup joué. Il reste chiffré jusqu'à ce que les deux joueurs aient joué.",
+    "revealPending": "Révélation de la manche…",
+    "revealSuccess": "Manche révélée."
+  },
+  "Errors": {
+    "factoryNotActive": "La création de parties est en pause pour le moment.",
+    "wrongAmount": "Montant envoyé incorrect. Recharge la page et réessaie.",
+    "checkPlayers": "Vérifie les adresses des joueurs.",
+    "durationOutOfRange": "Une durée est hors des limites autorisées.",
+    "startTooEarly": "L'heure de début est trop tôt ; elle a été ajustée, confirme à nouveau.",
+    "endBeforeStart": "La fin doit être après le début.",
+    "winsOutOfRange": "Choisis un nombre de victoires dans les limites autorisées.",
+    "contributionTooSmall": "La contribution minimale est de 0,001 ETH.",
+    "tooManySponsors": "Cette partie a déjà 50 sponsors.",
+    "fundingClosed": "Cette partie n'accepte plus de financement.",
+    "notOpen": "Cette partie n'est plus ouverte.",
+    "acceptanceClosed": "La période d'acceptation est terminée.",
+    "alreadyAccepted": "Tu as déjà accepté cette partie.",
+    "notPlayer": "Tu n'es pas joueur dans cette partie.",
+    "movesNotOpen": "Les coups ne sont pas ouverts pour le moment.",
+    "alreadyMoved": "Tu as déjà joué cette manche.",
+    "tooLate": "Le délai pour jouer est dépassé.",
+    "matchExpired": "Cette partie a dépassé sa date de fin. Elle ne peut plus qu'être annulée.",
+    "alreadyRevealed": "Manche déjà révélée par ton adversaire.",
+    "noTimeout": "Aucun dépassement de délai ne peut être réclamé maintenant.",
+    "cannotCancel": "Seul le créateur peut annuler, et seulement avant que les deux joueurs acceptent.",
+    "notAvailableYet": "Cette action n'est pas encore disponible.",
+    "noRewards": "Aucun gain à récupérer.",
+    "noRefund": "Aucun remboursement disponible.",
+    "nothingToSweep": "Rien à transférer.",
+    "transferFailed": "Le transfert d'ETH a échoué. Réessaie plus tard.",
+    "notOwner": "Seul le propriétaire de l'app peut faire ça.",
+    "invalidAdminValue": "Cette valeur n'est pas autorisée.",
+    "invalidProof": "Les données chiffrées n'ont pas pu être vérifiées. Réessaie.",
+    "userRejected": "Transaction annulée dans ton portefeuille.",
+    "insufficientFunds": "Pas assez d'ETH Sepolia dans ton portefeuille.",
+    "wrongNetwork": "Passe d'abord ton portefeuille sur Sepolia.",
+    "notConnected": "Connecte d'abord ton portefeuille.",
+    "unknown": "Une erreur s'est produite. Réessaie.",
+    "encryptionFailed": "Ton coup n'a pas pu être chiffré. Rien n'a été envoyé. Réessaie.",
+    "decryptionFailed": "Les coups n'ont pas pu être déchiffrés. Réessaie dans un instant.",
+    "decryptionTimeout": "Le réseau met trop de temps à déchiffrer les coups. Réessaie plus tard.",
+    "handlesNotFound": "Les coups chiffrés de cette manche sont introuvables pour l'instant. Réessaie dans un instant."
+  },
+  "AddressInput": {
+    "placeholder": "0x… ou nom.eth",
+    "resolving": "Recherche du nom ENS…",
+    "invalid": "Adresse ou nom ENS invalide.",
+    "notFound": "Ce nom ENS n'a pas d'adresse."
+  },
+  "Create": {
+    "title": "Créer une partie",
+    "loadErrorTitle": "Impossible de charger les réglages du jeu",
+    "loadError": "Le réseau ne répond pas. Vérifie ta connexion et recharge la page.",
+    "pausedHelp": "Le propriétaire de l'app a mis en pause les nouvelles parties. Les parties en cours continuent. Reviens plus tard.",
+    "players": "Joueurs",
+    "opponentFriend": "Contre un ami",
+    "opponentBlockchain": "Contre la Blockchain (Solo)",
+    "iPlay": "Je joue",
+    "iOrganize": "Organiser pour d’autres",
+    "playerA": "Joueur A",
+    "playerB": "Joueur B",
+    "friendAddress": "Adresse de ton ami",
+    "player1": "Joueur 1",
+    "player2": "Joueur 2",
+    "me": "Moi",
+    "player1Address": "Adresse du joueur 1",
+    "player2Address": "Adresse du joueur 2",
+    "blockchainName": "Blockchain",
+    "soloHelp": "Tu joues contre la blockchain. Son coup est aléatoire et chiffré, tiré dans la même transaction que le tien.",
+    "mode": "Mode",
+    "modeEnjoy": "Enjoy",
+    "modeEnjoyHelp": "Juste pour le plaisir, sans argent.",
+    "modeFriction": "Friction",
+    "modeFrictionHelp": "Une cagnotte financée par toi et des sponsors. Le gagnant remporte la cagnotte moins {fee} de frais.",
+    "seed": "Ta contribution à la cagnotte (ETH, facultatif)",
+    "seedHelp": "0, ou au moins {min}.",
+    "soloFrictionHelp": "Si tu finances la cagnotte toi-même et que tu gagnes, tu la récupères moins les frais de l'app ({fee}). Si la blockchain gagne, chaque sponsor, toi compris, est remboursé en totalité.",
+    "winsNeeded": "Victoires nécessaires",
+    "decrease": "Moins de victoires",
+    "increase": "Plus de victoires",
+    "winsGoal": "Le premier joueur à gagner {count, plural, one {<b>#</b> manche} other {<b>#</b> manches}} remporte la partie",
+    "timing": "Horaires",
+    "moveTimeout": "Délai pour répondre à un coup",
+    "moveTimeoutHelp": "Démarre au premier coup de chaque manche. Un joueur qui ne répond pas à temps perd la partie.",
+    "acceptTimeout": "Période d'acceptation",
+    "acceptTimeoutHelp": "La partie commence après cette période, même si les deux joueurs acceptent plus tôt.",
+    "start": "Début",
+    "end": "Fin",
+    "resetDefault": "Réinitialiser",
+    "startDefaultHelp": "Par défaut : juste après la période d'acceptation.",
+    "endDefault2p": "Par défaut : 24 h après le début.",
+    "endDefaultSolo": "Par défaut : 2 h après le début.",
+    "submit": "Créer la partie",
+    "submitting": "Création…",
+    "fixErrors": "Corrige les champs signalés.",
+    "errors": {
+      "paused": "La création de parties est en pause pour le moment.",
+      "notConnected": "Connecte ton portefeuille pour jouer.",
+      "playerMissing": "Saisis une adresse ou un nom ENS.",
+      "playerInvalid": "Cette adresse ne peut pas jouer.",
+      "samePlayer": "Les deux joueurs doivent être différents.",
+      "seedInvalid": "Saisis un montant en ETH, par exemple 0,01.",
+      "seedTooSmall": "Laisse vide, ou mets au moins {min}.",
+      "winsOutOfRange": "Choisis un nombre de victoires dans les limites autorisées.",
+      "durationOutOfRange": "Une durée est hors des limites autorisées.",
+      "startTooEarly": "Le début doit être après la période d'acceptation.",
+      "endBeforeStart": "La fin doit être après le début."
+    },
+    "summary": {
+      "title": "Récapitulatif",
+      "opponent": "Adversaire",
+      "friend": "Un ami",
+      "blockchain": "La blockchain",
+      "mode": "Mode",
+      "enjoy": "Enjoy",
+      "friction": "Friction",
+      "winsNeeded": "Format",
+      "firstTo": "Premier à {wins}",
+      "moveTimeout": "Délai de réponse",
+      "acceptTimeout": "Période d'acceptation",
+      "start": "Début",
+      "end": "Fin",
+      "creationFee": "Frais de création",
+      "seed": "Ta contribution",
+      "sponsorshipFee": "Frais sur la cagnotte",
+      "total": "Total à payer",
+      "startNote": "Les dates sont dans ton heure locale. La partie ne peut pas commencer avant la fin de la période d'acceptation."
+    }
+  },
+  "Match": {
+    "title": "Partie",
+    "blockchain": "Blockchain",
+    "you": "Toi",
+    "opponent": "Adversaire",
+    "playerA": "Joueur A",
+    "playerB": "Joueur B",
+    "player1": "Joueur 1",
+    "player2": "Joueur 2",
+    "vs": "contre",
+    "solo": "Solo",
+    "enjoy": "Enjoy",
+    "friction": "Friction",
+    "score": "Score",
+    "round": "Manche",
+    "winsNeeded": "Victoires requises",
+    "firstTo": "Premier à {count, plural, one {# victoire} other {# victoires}}",
+    "roundN": "Manche {round}",
+    "pool": "Cagnotte",
+    "close": "Fermer",
+    "spectator": "Tu regardes cette partie.",
+    "errorDetails": "Détails techniques",
+    "loadError": "Cette partie n'a pas pu être chargée. Vérifie ta connexion et recharge la page.",
+    "unknownTitle": "Partie inconnue",
+    "unknownBody": "Cette adresse n'est pas une partie ConfiHAND créée par notre factory.",
+    "backToMatches": "Retour à mes parties",
+    "pickMove": "Choisis ton coup",
+    "chooseMove": "Choisis un coup",
+    "playMove": "Jouer {move}",
+    "encryptedNote": "Ton coup est chiffré dans ton navigateur. Personne ne peut le voir avant que les deux joueurs aient joué.",
+    "state": {
+      "open": "Ouverte",
+      "acceptClosed": "Non acceptée",
+      "startCountdown": "Bientôt",
+      "pickMove": "À toi",
+      "waitingOpponent": "En attente",
+      "roundInProgress": "En cours",
+      "timeout": "Délai dépassé",
+      "reveal": "Révéler",
+      "expired": "Expirée",
+      "finished": "Terminée",
+      "cancelled": "Annulée"
+    },
+    "countdown": {
+      "acceptCloses": "Acceptation close dans",
+      "startsIn": "Commence dans",
+      "moveDeadline": "Délai du coup dans",
+      "endsIn": "La partie se termine dans"
+    },
+    "updating": "Mise à jour de la partie…",
+    "revealStatus": {
+      "loadingHandles": "Recherche des coups…",
+      "decrypting": "Déchiffrement…",
+      "waiting": "En attente du réseau…",
+      "sending": "Révélation…"
+    },
+    "actions": {
+      "accept": "Accepter la partie",
+      "cancelOpen": "Annuler la partie",
+      "confirmCancel": "Confirmer : annuler la partie",
+      "expireOpen": "Clore la partie",
+      "cancelExpired": "Annuler la partie",
+      "claimTimeout": "Réclamer le dépassement de délai",
+      "claimRewards": "Récupérer les gains",
+      "claimRewardsAmount": "Récupérer {amount}",
+      "claimRefund": "Me faire rembourser"
+    },
+    "screens": {
+      "open": {
+        "title": "En attente des joueurs",
+        "body": "Les deux joueurs doivent accepter avant la fin de la période d'acceptation.",
+        "accepted": "a accepté",
+        "pending": "n'a pas encore accepté",
+        "startAt": "La manche 1 commence le {time}, même si les deux joueurs acceptent plus tôt.",
+        "bodySolo": "Le joueur A doit accepter avant la fin de la fenêtre d'acceptation."
+      },
+      "acceptClosed": {
+        "title": "Période d'acceptation terminée",
+        "body": "Tous les joueurs n'ont pas accepté à temps. N'importe qui peut clore la partie ; les sponsors peuvent ensuite être remboursés.",
+        "bodySolo": "Le joueur A n'a pas accepté à temps. N'importe qui peut clôturer la partie ; les sponsors pourront ensuite être remboursés."
+      },
+      "startCountdown": {
+        "title": "La partie commence bientôt",
+        "body": "La manche 1 commence le {time}."
+      },
+      "pickMove": {
+        "title": "Manche {round} : Choisis ton coup",
+        "body": "Ton coup reste chiffré jusqu'à ce que les deux joueurs aient joué.",
+        "opponentMoved": "Ton adversaire a joué. Réponds avant la fin du délai, sinon tu perds la partie.",
+        "locked": "Trop près de la fin du délai : ton coup risque d'arriver trop tard.",
+        "encrypting": "Chiffrement de ton coup…",
+        "sending": "Envoi…",
+        "bodySolo": "La blockchain tire son coup au hasard dans la même transaction que le tien. Les deux restent chiffrés jusqu'à la révélation."
+      },
+      "waitingOpponent": {
+        "title": "En attente de ton adversaire",
+        "youPlayed": "Tu as joué {move}.",
+        "submitted": "Coup envoyé.",
+        "body": "Si ton adversaire ne joue pas avant la fin du délai, tu gagnes la partie.",
+        "bodySolo": "La blockchain joue."
+      },
+      "roundInProgress": {
+        "title": "Manche {round} en cours",
+        "moved": "a joué",
+        "notMoved": "n'a pas encore joué"
+      },
+      "timeout": {
+        "title": "Délai dépassé",
+        "body": "<loser></loser> n'a pas joué à temps. N'importe qui peut réclamer le dépassement : <winner></winner> gagne la partie."
+      },
+      "reveal": {
+        "title": "Manche {round} : les deux joueurs ont joué",
+        "body": "Révèle les coups pour compter la manche. N'importe qui peut le faire.",
+        "bodyPrimary": "Tu as joué en dernier : révèle les coups pour compter la manche.",
+        "youPlayed": "Tu as joué {move}.",
+        "button": "Révéler la manche",
+        "waiting": "Le réseau prépare encore les coups pour le déchiffrement ({seconds} s). Cela peut prendre quelques minutes.",
+        "titleSolo": "Manche {round} : toi et la blockchain avez joué",
+        "bodyPrimarySolo": "Révèle les coups pour compter la manche."
+      },
+      "expired": {
+        "title": "Partie expirée",
+        "body": "La date de fin est passée avant la fin de la partie. N'importe qui peut l'annuler ; les sponsors peuvent ensuite être remboursés."
+      },
+      "finished": {
+        "title": "Partie terminée",
+        "youWin": "Tu gagnes la partie !",
+        "youLose": "Tu perds la partie",
+        "wins": "<winner></winner> gagne !",
+        "score": "Score final : {a} – {b}",
+        "reward": "Ton gain : {amount} (cagnotte moins {fee} de frais).",
+        "transferFailed": "Le transfert du gain au gagnant a échoué. {amount} reste dans la partie pour le moment.",
+        "refund": "La blockchain a gagné : les sponsors récupèrent leur contribution. La tienne : {amount}.",
+        "youBeatBlockchain": "Tu bats la blockchain !",
+        "blockchainWinsMatch": "La blockchain gagne la partie",
+        "aBeatsBlockchain": "Le joueur A bat la blockchain !",
+        "finalRound": "Dernière manche",
+        "winner": "gagnant"
+      },
+      "cancelled": {
+        "title": "Partie annulée",
+        "body": "Cette partie a été annulée. Pas de gagnant.",
+        "refund": "Cette partie a été annulée. Tu peux récupérer ta contribution : {amount}."
+      }
+    },
+    "history": {
+      "title": "Manches",
+      "round": "Manche {round}",
+      "win": "Gagnée",
+      "lose": "Perdue",
+      "draw": "Égalité, rejouée",
+      "aWins": "A gagne",
+      "bWins": "B gagne",
+      "invalid": "Coup invalide",
+      "invalidMove": "Coup invalide",
+      "beatBlockchain": "Tu gagnes",
+      "blockchainWins": "La blockchain gagne",
+      "aBeatsBlockchain": "A gagne"
+    },
+    "result": {
+      "win": "Tu gagnes la manche !",
+      "lose": "Tu perds la manche",
+      "draw": "Égalité ! La manche est rejouée.",
+      "aWins": "Le joueur A gagne la manche",
+      "bWins": "Le joueur B gagne la manche",
+      "invalid": "Coup invalide : la partie est terminée.",
+      "beatBlockchain": "Tu bats la blockchain !",
+      "blockchainWins": "La blockchain gagne la manche",
+      "aBeatsBlockchain": "Le joueur A bat la blockchain",
+      "blockchainPlayed": "La blockchain a joué {move}."
+    },
+    "sponsors": {
+      "title": "Cagnotte",
+      "help": "Tout le monde peut alimenter la cagnotte. Le gagnant la remporte moins {fee} de frais. S'il n'y a pas de gagnant, les sponsors sont remboursés en totalité.",
+      "pool": "Cagnotte",
+      "count": "{count} / {max} sponsors",
+      "amount": "Ta contribution (ETH)",
+      "min": "Minimum {min}.",
+      "tooSmall": "Le minimum est {min}.",
+      "full": "Cette partie a déjà {max} sponsors.",
+      "fund": "Sponsoriser la partie"
+    }
+  },
+  "Share": {
+    "title": "Invite ton adversaire",
+    "help": "Envoie ce lien à ton adversaire et à toute personne qui veut sponsoriser la partie.",
+    "copy": "Copier",
+    "copied": "Copié"
+  },
+  "Dashboard": {
+    "title": "Mes parties",
+    "newMatch": "Nouvelle partie",
+    "refresh": "Actualiser",
+    "loadError": "Certaines parties n'ont pas pu être chargées. Elles apparaîtront à la prochaine actualisation.",
+    "connectPrompt": "Connecte ton portefeuille pour voir tes parties.",
+    "connect": "Connecter le portefeuille",
+    "blockchain": "Blockchain",
+    "vs": "contre",
+    "enjoy": "Enjoy",
+    "friction": "Friction",
+    "score": "Score",
+    "round": "Manche",
+    "firstTo": "Premier à",
+    "pool": "Cagnotte",
+    "noMatches": "Aucune partie pour l'instant.",
+    "createFirst": "Créer une partie",
+    "tabs": {
+      "invitations": "Invitations",
+      "toPlay": "À jouer",
+      "upcoming": "À venir",
+      "finished": "Terminées",
+      "cancelled": "Annulées"
+    },
+    "empty": {
+      "invitations": "Aucune invitation en attente.",
+      "toPlay": "Rien à jouer pour le moment.",
+      "upcoming": "Aucune partie à venir.",
+      "finished": "Aucune partie terminée pour l'instant.",
+      "cancelled": "Aucune partie annulée."
+    },
+    "result": {
+      "won": "Tu as gagné",
+      "lost": "Tu as perdu"
+    },
+    "badges": {
+      "yourTurn": "À toi de jouer",
+      "reveal": "Révéler",
+      "claim": "Récupérer",
+      "expired": "Expirée"
+    },
+    "countdown": {
+      "acceptCloses": "Acceptation close dans",
+      "startsIn": "Commence dans",
+      "moveDeadline": "Délai du coup dans",
+      "endsIn": "Se termine dans"
+    }
+  },
+  "Moves": {
+    "rock": "Pierre",
+    "paper": "Feuille",
+    "scissors": "Ciseaux"
+  }
+}
