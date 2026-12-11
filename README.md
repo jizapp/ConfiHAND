@@ -1,2 +1,2 @@
 # ConfiHAND
-Game onchain
+Game RPS onchain
