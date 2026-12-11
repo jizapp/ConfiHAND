@@ -114,6 +114,53 @@ npm run dev        # http://localhost:3000 (English), http://localhost:3000/fr (
 With `NEXT_PUBLIC_ENABLE_DEBUG=true`, open `http://localhost:3000/debug` to check the factory values.
 `MIN_ACCEPT_TIMEOUT` must be `30`: `600` means the address points to an old factory deployment.
 
+### Run with Docker
+
+The image runs the production build (Next.js standalone server) on port 3000. Files: `Dockerfile`,
+`docker-compose.yml`, `.dockerignore`.
+
+Requirements: Docker 23 or later with Compose v2 (`docker compose version`). Node.js is not needed on the host.
+
+1. Create and fill `.env.local`, as in [Install](#install):
+
+   ```bash
+   cd frontend
+   cp .env.example .env.local   # then fill in the values
+   ```
+
+2. Build the image and start the container:
+
+   ```bash
+   docker compose up --build -d
+   ```
+
+3. Open `http://localhost:3000` (English) or `http://localhost:3000/fr` (French).
+
+4. Logs and stop:
+
+   ```bash
+   docker compose logs -f frontend
+   docker compose down
+   ```
+
+Notes:
+
+- **Values are fixed at build time.** `.env.local` is passed to `npm run build` as a Docker build secret: the
+  `NEXT_PUBLIC_*` values are inlined into the bundle, and the file itself is not copied into the image. After
+  changing `.env.local`, rebuild with `docker compose up --build -d`; a restart alone keeps the old values.
+- **Port.** To serve on another host port, change the left side of `"3000:3000"` in `docker-compose.yml`
+  (e.g. `"8080:3000"`), then add that origin (`http://localhost:8080`) to the Infura origin allowlist; Reown
+  already accepts `localhost` on any port.
+- **Without Compose:**
+
+  ```bash
+  docker build --secret id=env_local,src=.env.local -t confihand-frontend .
+  docker run --rm -p 3000:3000 confihand-frontend
+  ```
+
+- **`permission denied ... /var/run/docker.sock`**: your user cannot reach Docker. Add it to the `docker` group
+  (`sudo usermod -aG docker $USER`, then log out and back in) or prefix the commands with `sudo`.
+
 ### Scripts
 
 | Command | What it does |
