@@ -6,7 +6,7 @@ import { Script, console2 } from "forge-std/Script.sol";
 import { RPSFactory } from "../src/RPSFactory.sol";
 import { RPSMatch } from "../src/RPSMatch.sol";
 
-// Deploys the game on the chain selected in .env. Commands: see README, section Deploy.
+// Deploys the game on the chain selected in .env. Commands: see README-TECHNICAL.md, section Deploy.
 // Order: RPSFactory(treasury) -> RPSMatch(factory, prizeWrapper) as template -> setTemplate -> settings -> owner.
 // PRIZE_WRAPPER_ADDRESS (optional, e.g. CcWETH): empty = confidential claim off. To add it to an existing
 // factory, use script/DeployCcWETH.s.sol instead.

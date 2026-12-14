@@ -10,7 +10,7 @@ import { CcWETH } from "../src/CcWETH.sol";
 // Full fresh deployment, nothing reused: every contract is new.
 // Order: CcWETH -> RPSFactory(treasury) -> RPSMatch(factory, ccWETH) as template -> setTemplate
 //        -> settings (only if .env differs from the defaults) -> ownership (last).
-// Commands: see README, section Deploy.
+// Commands: see README-TECHNICAL.md, section Deploy.
 contract DeployAll is Script {
     function run() external returns (CcWETH ccWETH, RPSFactory factory, RPSMatch template) {
         // ---- read .env ----

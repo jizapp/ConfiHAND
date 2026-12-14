@@ -1,5 +1,5 @@
 # Build and run the ConfiHAND frontend: docker compose up --build
-# Reads the NEXT_PUBLIC_* values from .env.local at build time (see README > Run with Docker).
+# Reads the NEXT_PUBLIC_* values from .env.local at build time (see README-TECHNICAL.md > Run with Docker).
 services:
   frontend:
     build:

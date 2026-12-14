@@ -11,7 +11,7 @@ import { CcWETH } from "../src/CcWETH.sol";
 //   1. deploy CcWETH (or reuse CCWETH_ADDRESS if set)
 //   2. deploy RPSMatch v2 as template: RPSMatch(FACTORY_ADDRESS, ccWETH)
 //   3. factory.setTemplate(newTemplate): new matches use v2, existing matches are untouched
-// DEPLOYER_PRIVATE_KEY must be the factory owner (setTemplate is owner-only). Commands: see README.
+// DEPLOYER_PRIVATE_KEY must be the factory owner (setTemplate is owner-only). Commands: see README-TECHNICAL.md.
 contract DeployCcWETH is Script {
     function run() external returns (CcWETH ccWETH, RPSMatch template) {
         // ---- read .env ----

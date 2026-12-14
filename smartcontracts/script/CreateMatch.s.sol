@@ -11,7 +11,7 @@ import { RPSMatch } from "../src/RPSMatch.sol";
 // Creator = DEPLOYER_PRIVATE_KEY. Players = PLAYER1_* (playerA) and PLAYER2_* (playerB).
 // Solo (MATCH_SOLO=true): playerB = address(0), the blockchain plays B. PLAYER2_* is not read, and
 // MATCH_MOVE_TIMEOUT is ignored (stored as 0). Only player 1 accepts, unless the creator is player 1 (Active at once).
-// Match settings come from the "Test match" section of .env. Commands: see README, section Test match.
+// Match settings come from the "Test match" section of .env. Commands: see README-TECHNICAL.md, section Test match.
 contract CreateMatch is Script {
     // extra delay on matchStartTime: the transaction is mined a little after the simulation,
     // and the factory requires matchStartTime >= block.timestamp + acceptTimeout
