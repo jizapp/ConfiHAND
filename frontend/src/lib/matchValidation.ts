@@ -13,6 +13,21 @@ export function minimalProxyTarget(code: Hex | undefined): Address | null {
   return getAddress(`0x${hex.slice(PROXY_PREFIX.length, PROXY_PREFIX.length + 40)}`);
 }
 
+/**
+ * True when a clone's implementation is one of our templates: any template listed in
+ * NEXT_PUBLIC_MATCH_TEMPLATES (old and new, after setTemplate), or the factory's current one.
+ */
+export function isKnownTemplate(
+  implementation: Address,
+  templates: readonly Address[],
+  current: Address | undefined,
+): boolean {
+  const target = implementation.toLowerCase();
+  return (
+    templates.some((t) => t.toLowerCase() === target) || (current !== undefined && current.toLowerCase() === target)
+  );
+}
+
 /** Seconds per slot on Sepolia (post-merge). A missed slot produces no block, never an extra one. */
 export const SECONDS_PER_SLOT = 12;
 

@@ -9,16 +9,19 @@ import { TxButton } from "@/components/TxButton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { factoryContract } from "@/config/contracts";
+import { useCcwethMetadata } from "@/hooks/useCcweth";
 import { useFormat } from "@/hooks/useFormat";
 import type { useMatchActions, SimpleAction } from "@/hooks/useMatchActions";
 import type { useRevealRound } from "@/hooks/useRevealRound";
 import type { useSubmitMove } from "@/hooks/useSubmitMove";
 import type { MatchData, View } from "@/lib/deriveView";
-import type { RoundRecord } from "@/lib/matchLogs";
+import type { ClaimRecord, RoundRecord } from "@/lib/matchLogs";
 import { finishedTitleKey } from "@/lib/matchTexts";
 import { loadMove, MOVE_NAMES, moveStorageKey } from "@/lib/moves";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
+import { ClaimDialog } from "./ClaimDialog";
 import { FinalHands } from "./FinalHands";
 import { MovePicker } from "./MovePicker";
 import { PlayerName } from "./PlayerName";
@@ -32,6 +35,8 @@ type Props = {
   reveal: ReturnType<typeof useRevealRound>;
   /** last revealed round (history), for the final hands */
   lastRound?: RoundRecord;
+  /** how the prize was claimed (RewardsClaimed, v2 matches) */
+  claim?: ClaimRecord;
 };
 
 const ACTION_LABEL: Record<SimpleAction, string> = {
@@ -45,7 +50,7 @@ const ACTION_LABEL: Record<SimpleAction, string> = {
 };
 
 /** The screen chosen by deriveView, with its actions. */
-export function MainPanel({ match, view, me, actions, move, reveal, lastRound }: Props) {
+export function MainPanel({ match, view, me, actions, move, reveal, lastRound, claim }: Props) {
   const t = useTranslations("Match");
   const tMoves = useTranslations("Moves");
   const tErr = useTranslations("Errors");
@@ -238,6 +243,7 @@ export function MainPanel({ match, view, me, actions, move, reveal, lastRound }:
               })}
             </p>
           )}
+          {claim && <ClaimedLine claim={claim} me={me} />}
           {view.rewardTransferFailed && (
             <Alert variant="destructive">
               <TriangleAlert />
@@ -285,6 +291,9 @@ export function MainPanel({ match, view, me, actions, move, reveal, lastRound }:
                   pending={actions.isPending}
                   onConfirm={() => void actions.send(a)}
                 />
+              ) : a === "claimRewards" ? (
+                // the claim opens a choice: ETH or the confidential token
+                <ClaimDialog key={a} match={match} actions={actions} primary={view.primary === a} />
               ) : (
                 <TxButton
                   key={a}
@@ -292,9 +301,7 @@ export function MainPanel({ match, view, me, actions, move, reveal, lastRound }:
                   pending={actions.isPending}
                   onClick={() => void actions.send(a)}
                 >
-                  {a === "claimRewards" && view.rewardAmount !== undefined
-                    ? t("actions.claimRewardsAmount", { amount: fmt.eth(view.rewardAmount) })
-                    : t(ACTION_LABEL[a] as Parameters<typeof t>[0])}
+                  {t(ACTION_LABEL[a] as Parameters<typeof t>[0])}
                 </TxButton>
               ),
             )}
@@ -302,6 +309,25 @@ export function MainPanel({ match, view, me, actions, move, reveal, lastRound }:
         )}
       </CardContent>
     </Card>
+  );
+}
+
+/** "Prize claimed in ETH" / "Prize claimed as ccWETH" (v2 matches; v1 has no claim event). */
+function ClaimedLine({ claim, me }: { claim: ClaimRecord; me: Address | undefined }) {
+  const t = useTranslations("Match");
+  const fmt = useFormat();
+  const token = useCcwethMetadata();
+  const mine = !!me && claim.winner.toLowerCase() === me.toLowerCase();
+  if (!claim.confidential) return <p>{t("claim.claimedEth", { amount: fmt.eth(claim.amount) })}</p>;
+  return (
+    <p>
+      {t("claim.claimedConfidential", { amount: fmt.eth(claim.amount), symbol: token?.symbol ?? "" })}{" "}
+      {mine && (
+        <Link href="/wallet" className="underline">
+          {t("claim.seeWallet")}
+        </Link>
+      )}
+    </p>
   );
 }
 

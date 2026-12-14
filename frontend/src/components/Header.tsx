@@ -18,12 +18,15 @@ export function Header() {
         <Link href="/" aria-label={t("home")} className="shrink-0">
           <Logo className="h-8 sm:h-9" />
         </Link>
-        <nav className="hidden items-center gap-4 text-sm sm:flex">
+        <nav className="hidden items-center gap-4 text-sm sm:flex lg:gap-8 lg:text-lg">
           <Link href="/create" className="whitespace-nowrap text-muted-foreground hover:text-foreground">
             {t("newMatch")}
           </Link>
           <Link href="/dashboard" className="whitespace-nowrap text-muted-foreground hover:text-foreground">
             {t("myMatches")}
+          </Link>
+          <Link href="/wallet" className="whitespace-nowrap text-muted-foreground hover:text-foreground">
+            {t("wallet")}
           </Link>
         </nav>
         <div className="ml-auto flex items-center gap-2">
@@ -43,6 +46,9 @@ export function Header() {
         </Link>
         <Link href="/dashboard" className="whitespace-nowrap text-muted-foreground hover:text-foreground">
           {t("myMatches")}
+        </Link>
+        <Link href="/wallet" className="whitespace-nowrap text-muted-foreground hover:text-foreground">
+          {t("wallet")}
         </Link>
       </nav>
     </header>

@@ -7,7 +7,9 @@ import { RPSFactory } from "../src/RPSFactory.sol";
 import { RPSMatch } from "../src/RPSMatch.sol";
 
 // Deploys the game on the chain selected in .env. Commands: see README, section Deploy.
-// Order: RPSFactory(treasury) -> RPSMatch(factory) as template -> setTemplate -> settings -> owner.
+// Order: RPSFactory(treasury) -> RPSMatch(factory, prizeWrapper) as template -> setTemplate -> settings -> owner.
+// PRIZE_WRAPPER_ADDRESS (optional, e.g. CcWETH): empty = confidential claim off. To add it to an existing
+// factory, use script/DeployCcWETH.s.sol instead.
 contract Deploy is Script {
     function run() external returns (RPSFactory factory, RPSMatch template) {
         // ---- read .env ----
@@ -18,6 +20,7 @@ contract Deploy is Script {
         uint256 creationFee = vm.envOr("CREATION_FEE_WEI", uint256(0.001 ether));
         uint256 frictionFeeBps = vm.envOr("FRICTION_FEE_BPS", uint256(500));
         uint256 maxRounds = vm.envOr("MAX_ROUNDS", uint256(25));
+        address prizeWrapper = vm.envOr("PRIZE_WRAPPER_ADDRESS", address(0));
         address deployer = vm.addr(deployerKey);
 
         // ---- checks before sending anything ----
@@ -38,7 +41,7 @@ contract Deploy is Script {
         vm.startBroadcast(deployerKey);
 
         factory = new RPSFactory(treasury);
-        template = new RPSMatch(address(factory));
+        template = new RPSMatch(address(factory), prizeWrapper);
         factory.setTemplate(address(template));
 
         // the constructor sets the defaults: only send a transaction when .env differs

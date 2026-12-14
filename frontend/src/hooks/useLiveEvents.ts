@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { watchContractEvent } from "viem/actions";
-import type { Address, PublicClient } from "viem";
+import type { Abi, Address, PublicClient } from "viem";
 import { usePublicClient } from "wagmi";
 
 import { rpsMatchAbi } from "@/abi/rpsMatch";
@@ -13,7 +13,8 @@ import { resubscribeDelay } from "@/lib/refresh";
 const STABLE_MS = 60_000;
 
 /**
- * One WebSocket subscription to every event of a match (eth_subscribe "logs").
+ * One WebSocket subscription to every event of a contract (eth_subscribe "logs"): a match by
+ * default, or any contract given with `abi` (the confidential token on the wallet page).
  * viem reconnects the socket by itself but does not renew subscriptions: when the socket drops,
  * the subscription reports an error and stays dead. Here it is renewed with a backoff, and
  * `onReconnect` runs once it is renewed, to re-read what may have been missed meanwhile.
@@ -21,6 +22,8 @@ const STABLE_MS = 60_000;
  */
 export function useLiveEvents(params: {
   address: Address;
+  /** ABI used to decode the events; default: RPSMatch */
+  abi?: Abi;
   enabled: boolean;
   /** decoded logs pushed by the subscription */
   onLogs: (logs: readonly unknown[]) => void;
@@ -37,6 +40,7 @@ export function useLiveEvents(params: {
   });
 
   const { address, enabled } = params;
+  const abi = params.abi ?? rpsMatchAbi;
   useEffect(() => {
     if (!client || !enabled) return;
     let retry: ReturnType<typeof setTimeout> | undefined;
@@ -49,7 +53,7 @@ export function useLiveEvents(params: {
 
     const unwatch = watchContractEvent(client, {
       address,
-      abi: rpsMatchAbi,
+      abi,
       onLogs: (logs) => callbacks.current.onLogs(logs),
       onError: (error) => {
         if (dead) return;
@@ -67,7 +71,7 @@ export function useLiveEvents(params: {
       clearTimeout(stable);
       if (retry) clearTimeout(retry);
     };
-  }, [client, address, enabled, generation]);
+  }, [client, address, abi, enabled, generation]);
 
   return { degraded };
 }

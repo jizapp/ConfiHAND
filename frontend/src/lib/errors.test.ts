@@ -3,6 +3,7 @@ import {
   ContractFunctionExecutionError,
   ContractFunctionRevertedError,
   encodeAbiParameters,
+  encodeErrorResult,
   UserRejectedRequestError,
 } from "viem";
 import { describe, expect, it } from "vitest";
@@ -10,7 +11,10 @@ import { describe, expect, it } from "vitest";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 
-import { ERROR_KEYS, errorToKey, revertReasonToKey } from "./errors";
+import { ccWethAbi } from "@/abi/ccWETH";
+import { rpsMatchAbi } from "@/abi/rpsMatch";
+
+import { ccWethErrorName, ERROR_KEYS, errorToKey, revertReasonToKey } from "./errors";
 
 const abi = [{ type: "function", name: "createMatch", inputs: [], outputs: [], stateMutability: "payable" }] as const;
 
@@ -40,6 +44,10 @@ describe("revertReasonToKey", () => {
     ["fee transfer failed", "transferFailed"],
     ["not owner", "notOwner"],
     ["maxRounds must be at least 1", "invalidAdminValue"],
+    // confidential claim (RPSMatch v2)
+    ["confidential claim off", "confidentialClaimOff"],
+    ["not winner", "noRewards"],
+    ["no rewards", "noRewards"],
   ])("%s -> %s", (reason, key) => {
     expect(revertReasonToKey(reason)).toBe(key);
   });
@@ -79,6 +87,69 @@ describe("errorToKey", () => {
     expect(errorToKey(new Error("boom"))).toBe("unknown");
     expect(errorToKey(undefined)).toBe("unknown");
     expect(errorToKey(revertError("a reason we do not know"))).toBe("unknown");
+  });
+});
+
+/** claimRewardsConfidential reverting with a CcWETH custom error: RPSMatch's ABI cannot decode it. */
+function nestedWrapperError(errorName: "NotMultipleOfRate" | "ZeroAmount" | "TotalSupplyOverflow") {
+  const data =
+    errorName === "NotMultipleOfRate"
+      ? encodeErrorResult({ abi: ccWethAbi, errorName, args: [5n] })
+      : encodeErrorResult({ abi: ccWethAbi, errorName });
+  const cause = new ContractFunctionRevertedError({
+    abi: rpsMatchAbi,
+    functionName: "claimRewardsConfidential",
+    data,
+  });
+  return new ContractFunctionExecutionError(cause, { abi: rpsMatchAbi, functionName: "claimRewardsConfidential" });
+}
+
+/** A direct CcWETH call reverting with one of its custom errors. */
+function ccWethError(
+  errorName: "InvalidUnwrapRequest" | "EthTransferFailed" | "ERC7984ZeroBalance",
+  functionName: "finalizeUnwrap" | "wrap",
+) {
+  const data =
+    errorName === "InvalidUnwrapRequest"
+      ? encodeErrorResult({ abi: ccWethAbi, errorName, args: [`0x${"11".repeat(32)}`] })
+      : errorName === "EthTransferFailed"
+        ? encodeErrorResult({ abi: ccWethAbi, errorName, args: ["0x1111111111111111111111111111111111111111", 1n] })
+        : encodeErrorResult({ abi: ccWethAbi, errorName, args: ["0x1111111111111111111111111111111111111111"] });
+  const cause = new ContractFunctionRevertedError({ abi: ccWethAbi, functionName, data });
+  const args =
+    functionName === "wrap" ? ["0x1111111111111111111111111111111111111111"] : [`0x${"11".repeat(32)}`, 1n, "0x"];
+  return new ContractFunctionExecutionError(cause, { abi: ccWethAbi, functionName, args });
+}
+
+describe("confidential prize errors", () => {
+  it("maps the confidential-claim revert string", () => {
+    expect(errorToKey(revertError("confidential claim off"))).toBe("confidentialClaimOff");
+  });
+
+  it.each(["NotMultipleOfRate", "ZeroAmount", "TotalSupplyOverflow"] as const)(
+    "decodes a wrapper %s inside the claim with the CcWETH ABI -> wrapperUnavailable",
+    (name) => {
+      expect(errorToKey(nestedWrapperError(name))).toBe("wrapperUnavailable");
+    },
+  );
+
+  it.each([
+    ["InvalidUnwrapRequest", "finalizeUnwrap", "withdrawalAlreadyDone"],
+    ["EthTransferFailed", "finalizeUnwrap", "transferFailed"],
+    ["ERC7984ZeroBalance", "wrap", "nothingToWithdraw"],
+  ] as const)("maps CcWETH %s -> %s", (errorName, fn, key) => {
+    expect(errorToKey(ccWethError(errorName, fn))).toBe(key);
+  });
+
+  it("ccWethErrorName ignores data that is not a CcWETH error", () => {
+    expect(ccWethErrorName(undefined)).toBeUndefined();
+    expect(ccWethErrorName("0x")).toBeUndefined();
+    expect(ccWethErrorName("0xdeadbeef")).toBeUndefined();
+  });
+
+  it("maps a Zama SDK signature rejection", () => {
+    const e = Object.assign(new Error("rejected"), { name: "SigningRejectedError" });
+    expect(errorToKey(e)).toBe("userRejected");
   });
 });
 

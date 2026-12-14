@@ -11,7 +11,8 @@
     "theme": "Thème",
     "themeLight": "Clair",
     "themeDark": "Sombre",
-    "themeSystem": "Système"
+    "themeSystem": "Système",
+    "wallet": "Portefeuille"
   },
   "Locale": {
     "en": "English",
@@ -116,7 +117,10 @@
     "movePending": "Envoi de ton coup chiffré…",
     "moveSuccess": "Coup joué. Il reste chiffré jusqu'à ce que les deux joueurs aient joué.",
     "revealPending": "Révélation de la manche…",
-    "revealSuccess": "Manche révélée."
+    "revealSuccess": "Manche révélée.",
+    "claimConfidentialSuccess": "Gain reçu en jeton confidentiel. Retrouve-le sur ta page Portefeuille.",
+    "wrapPending": "Conversion de tes ETH…",
+    "wrapSuccess": "ETH convertis. Ton nouveau solde reste chiffré."
   },
   "Errors": {
     "factoryNotActive": "La création de parties est en pause pour le moment.",
@@ -156,7 +160,14 @@
     "encryptionFailed": "Ton coup n'a pas pu être chiffré. Rien n'a été envoyé. Réessaie.",
     "decryptionFailed": "Les coups n'ont pas pu être déchiffrés. Réessaie dans un instant.",
     "decryptionTimeout": "Le réseau met trop de temps à déchiffrer les coups. Réessaie plus tard.",
-    "handlesNotFound": "Les coups chiffrés de cette manche sont introuvables pour l'instant. Réessaie dans un instant."
+    "handlesNotFound": "Les coups chiffrés de cette manche sont introuvables pour l'instant. Réessaie dans un instant.",
+    "confidentialClaimOff": "La réclamation confidentielle n'est pas disponible pour cette partie.",
+    "wrapperUnavailable": "Le wrapper confidentiel est indisponible pour le moment. Tu peux réclamer en ETH.",
+    "withdrawalAlreadyDone": "Ce retrait est déjà terminé.",
+    "nothingToWithdraw": "Ton solde confidentiel est vide : rien à retirer.",
+    "amountEncryptionFailed": "Le montant n'a pas pu être chiffré. Rien n'a été envoyé. Réessaie.",
+    "withdrawDecryptionFailed": "Le montant retiré n'a pas encore pu être déchiffré. Ton retrait reste en attente : termine-le plus tard depuis cette page.",
+    "balanceDecryptionFailed": "Ton solde n'a pas pu être déchiffré. Réessaie."
   },
   "AddressInput": {
     "placeholder": "0x… ou nom.eth",
@@ -427,6 +438,33 @@
       "tooSmall": "Le minimum est {min}.",
       "full": "Cette partie a déjà {max} sponsors.",
       "fund": "Sponsoriser la partie"
+    },
+    "claim": {
+      "title": "Réclame ton gain",
+      "description": "Choisis comment le recevoir. Les frais de l'app sont les mêmes dans les deux cas.",
+      "pool": "Cagnotte",
+      "fee": "Frais de l'app ({fee})",
+      "share": "Ta part",
+      "close": "Fermer",
+      "eth": {
+        "title": "Réclamer en ETH",
+        "body": "Tu reçois {amount} sur ton portefeuille.",
+        "button": "Réclamer en ETH"
+      },
+      "confidential": {
+        "title": "Réclamer en {symbol}",
+        "titleGeneric": "Réclamation confidentielle",
+        "body": "Tu reçois {amount} ({name}, ERC-7984). Ton solde et tes futurs transferts restent chiffrés.",
+        "publicNote": "Le montant réclamé est public.",
+        "dust": "{amount} sous 0,000001 ETH est envoyé en ETH.",
+        "button": "Réclamer en {symbol}",
+        "checking": "Vérification : cette partie propose-t-elle la réclamation confidentielle…",
+        "unavailable": "La réclamation confidentielle existe sur les parties plus récentes. Tu peux toujours convertir des ETH en {symbol} sur ta page Portefeuille.",
+        "openWallet": "Ouvrir la page Portefeuille"
+      },
+      "claimedEth": "Gain réclamé en ETH : {amount}.",
+      "claimedConfidential": "Gain réclamé en {symbol} : {amount}.",
+      "seeWallet": "Voir dans ton portefeuille."
     }
   },
   "Share": {
@@ -487,5 +525,61 @@
     "rock": "Pierre",
     "paper": "Feuille",
     "scissors": "Ciseaux"
+  },
+  "Wallet": {
+    "title": "Portefeuille",
+    "intro": "Tes {symbol} ({name}) : un jeton confidentiel ERC-7984, 1 {symbol} = 1 ETH. Toi seul peux déchiffrer ton solde.",
+    "connectFirst": "Connecte ton portefeuille pour voir ton solde.",
+    "errorDetails": "Détails techniques",
+    "toast": {
+      "requested": "Étape 1/2 terminée : retrait demandé.",
+      "withdrawDone": "Retrait terminé : les ETH sont sur ton portefeuille."
+    },
+    "balance": {
+      "title": "Solde",
+      "description": "Chiffré sur la blockchain. Le révéler le déchiffre pour toi seul, dans ce navigateur.",
+      "reveal": "Révéler",
+      "hide": "Masquer",
+      "signHint": "Signe pour révéler ton solde : la première fois, ton portefeuille demande une signature (pas de transaction, pas de gas).",
+      "approxEth": "≈ {amount}",
+      "retry": "Réessayer"
+    },
+    "pending": {
+      "title": "Retrait à terminer",
+      "description": "L'étape 1 est faite (montant brûlé), mais les ETH n'ont pas encore été envoyés. Termine-la pour recevoir tes ETH.",
+      "finish": "Terminer le retrait"
+    },
+    "withdraw": {
+      "title": "Retirer en ETH",
+      "description": "Reconvertis tes {symbol} en ETH. Le montant retiré devient public.",
+      "all": "Tout retirer",
+      "amountLabel": "Montant ({symbol})",
+      "max": "Max",
+      "amountButton": "Retirer ce montant",
+      "invalidAmount": "Saisis un nombre avec au plus {decimals} décimales.",
+      "zeroAmount": "Saisis un montant supérieur à 0.",
+      "tooMuch": "Plus que ton solde.",
+      "revealFirst": "Révèle ton solde pour retirer un montant précis.",
+      "youReceive": "Tu reçois {amount}.",
+      "step1": "Étape 1/2 : demande de retrait (confirme dans ton portefeuille)…",
+      "step2": "Étape 2/2 : réception des ETH (confirme dans ton portefeuille)…",
+      "waitingDecryption": "Étape 2/2 : le réseau déchiffre le montant ({seconds} s)…",
+      "twoSteps": "Un retrait demande 2 confirmations dans ton portefeuille. Si tu pars entre les deux, termine-le plus tard depuis cette page."
+    },
+    "convert": {
+      "title": "Convertir des ETH en {symbol}",
+      "description": "Convertis des ETH en {symbol} : ensuite, ton solde et tes transferts de {symbol} sont chiffrés.",
+      "amountLabel": "Montant (ETH)",
+      "button": "Convertir",
+      "invalidAmount": "Saisis un montant d'ETH valide.",
+      "tooSmall": "Le minimum est 0,000001 ETH.",
+      "tooMuch": "Plus que ton solde d'ETH.",
+      "youReceive": "Tu reçois {amount} pour {eth} (arrondi à 0,000001 ETH inférieur).",
+      "ethBalance": "Tes ETH : {amount}"
+    },
+    "privacy": {
+      "private": "Privé : ton solde de {symbol} et chaque transfert de {symbol} (les montants sont chiffrés).",
+      "public": "Public : les montants convertis, réclamés en gain ou retirés en ETH. Un seul dépôt suivi d'un retrait total cache peu de chose."
+    }
   }
 }

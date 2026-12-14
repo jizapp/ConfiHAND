@@ -2,7 +2,7 @@
 
 import { useFormatter } from "next-intl";
 import { useCallback, useMemo } from "react";
-import { formatEther } from "viem";
+import { formatEther, formatUnits } from "viem";
 
 import { durationUnit } from "@/lib/time";
 
@@ -19,6 +19,13 @@ export function useFormat() {
         value !== 0 && Math.abs(value) < 1 ? { maximumSignificantDigits: 4 } : { maximumFractionDigits: 4 };
       return `${format.number(value, digits)} ETH`;
     },
+    [format],
+  );
+
+  /** Token amount from base units: "0.0095 ccWETH" (up to the token's decimals, trailing zeros dropped). */
+  const token = useCallback(
+    (units: bigint, decimals: number, symbol: string) =>
+      `${format.number(Number(formatUnits(units, decimals)), { maximumFractionDigits: decimals })} ${symbol}`,
     [format],
   );
 
@@ -42,5 +49,5 @@ export function useFormat() {
     [format],
   );
 
-  return { eth, dateTime, duration, percentFromBps };
+  return { eth, token, dateTime, duration, percentFromBps };
 }

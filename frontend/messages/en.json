@@ -11,7 +11,8 @@
     "theme": "Theme",
     "themeLight": "Light",
     "themeDark": "Dark",
-    "themeSystem": "System"
+    "themeSystem": "System",
+    "wallet": "Wallet"
   },
   "Locale": {
     "en": "English",
@@ -116,7 +117,10 @@
     "movePending": "Sending your encrypted move…",
     "moveSuccess": "Move played. It stays encrypted until both players have played.",
     "revealPending": "Revealing the round…",
-    "revealSuccess": "Round revealed."
+    "revealSuccess": "Round revealed.",
+    "claimConfidentialSuccess": "Prize claimed as a confidential token. See it on your wallet page.",
+    "wrapPending": "Converting your ETH…",
+    "wrapSuccess": "ETH converted. Your new balance stays encrypted."
   },
   "Errors": {
     "factoryNotActive": "Match creation is paused for now.",
@@ -156,7 +160,14 @@
     "encryptionFailed": "Your move could not be encrypted. Nothing was sent. Please try again.",
     "decryptionFailed": "The moves could not be decrypted. Please try again in a moment.",
     "decryptionTimeout": "The network is taking too long to decrypt the moves. Please try again later.",
-    "handlesNotFound": "This round's encrypted moves were not found yet. Please try again in a moment."
+    "handlesNotFound": "This round's encrypted moves were not found yet. Please try again in a moment.",
+    "confidentialClaimOff": "Confidential claim is not available for this match.",
+    "wrapperUnavailable": "The confidential wrapper is unavailable right now. You can claim in ETH.",
+    "withdrawalAlreadyDone": "This withdrawal is already finished.",
+    "nothingToWithdraw": "Your confidential balance is empty: nothing to withdraw.",
+    "amountEncryptionFailed": "The amount could not be encrypted. Nothing was sent. Please try again.",
+    "withdrawDecryptionFailed": "The withdrawn amount could not be decrypted yet. Your withdrawal stays pending: finish it later from this page.",
+    "balanceDecryptionFailed": "Your balance could not be decrypted. Please try again."
   },
   "AddressInput": {
     "placeholder": "0x… or name.eth",
@@ -427,6 +438,33 @@
       "tooSmall": "The minimum is {min}.",
       "full": "This match already has {max} sponsors.",
       "fund": "Sponsor the match"
+    },
+    "claim": {
+      "title": "Claim your prize",
+      "description": "Choose how you receive it. The app fee is the same both ways.",
+      "pool": "Prize pool",
+      "fee": "App fee ({fee})",
+      "share": "Your share",
+      "close": "Close",
+      "eth": {
+        "title": "Claim ETH",
+        "body": "You receive {amount} in your wallet.",
+        "button": "Claim ETH"
+      },
+      "confidential": {
+        "title": "Claim {symbol}",
+        "titleGeneric": "Confidential claim",
+        "body": "You receive {amount} ({name}, ERC-7984). Your balance and future transfers stay encrypted.",
+        "publicNote": "The amount claimed is public.",
+        "dust": "{amount} below 0.000001 ETH is sent as ETH.",
+        "button": "Claim {symbol}",
+        "checking": "Checking whether this match offers the confidential claim…",
+        "unavailable": "Confidential claim is available on newer matches. You can still convert ETH to {symbol} on your wallet page.",
+        "openWallet": "Open the wallet page"
+      },
+      "claimedEth": "Prize claimed in ETH: {amount}.",
+      "claimedConfidential": "Prize claimed as {symbol}: {amount}.",
+      "seeWallet": "See it in your wallet."
     }
   },
   "Share": {
@@ -487,5 +525,61 @@
     "rock": "Rock",
     "paper": "Paper",
     "scissors": "Scissors"
+  },
+  "Wallet": {
+    "title": "Wallet",
+    "intro": "Your {symbol} ({name}): a confidential ERC-7984 token, 1 {symbol} = 1 ETH. Only you can decrypt your balance.",
+    "connectFirst": "Connect your wallet to see your balance.",
+    "errorDetails": "Technical details",
+    "toast": {
+      "requested": "Step 1/2 done: withdrawal requested.",
+      "withdrawDone": "Withdrawal finished: the ETH is in your wallet."
+    },
+    "balance": {
+      "title": "Balance",
+      "description": "Encrypted on-chain. Revealing it decrypts it for you only, in this browser.",
+      "reveal": "Reveal",
+      "hide": "Hide",
+      "signHint": "Sign to reveal your balance: the first time, your wallet asks for one signature (no transaction, no gas).",
+      "approxEth": "≈ {amount}",
+      "retry": "Try again"
+    },
+    "pending": {
+      "title": "Withdrawal to finish",
+      "description": "Step 1 is done (amount burnt), but the ETH was not sent yet. Finish it to receive your ETH.",
+      "finish": "Finish withdrawal"
+    },
+    "withdraw": {
+      "title": "Withdraw to ETH",
+      "description": "Turn {symbol} back into ETH. The amount withdrawn becomes public.",
+      "all": "Withdraw all",
+      "amountLabel": "Amount ({symbol})",
+      "max": "Max",
+      "amountButton": "Withdraw this amount",
+      "invalidAmount": "Enter a number with at most {decimals} decimals.",
+      "zeroAmount": "Enter an amount above 0.",
+      "tooMuch": "More than your balance.",
+      "revealFirst": "Reveal your balance to withdraw a specific amount.",
+      "youReceive": "You receive {amount}.",
+      "step1": "Step 1/2: request withdrawal (confirm in your wallet)…",
+      "step2": "Step 2/2: receive ETH (confirm in your wallet)…",
+      "waitingDecryption": "Step 2/2: waiting for the network to decrypt the amount ({seconds} s)…",
+      "twoSteps": "A withdrawal takes 2 wallet confirmations. If you leave between them, finish it later from this page."
+    },
+    "convert": {
+      "title": "Convert ETH to {symbol}",
+      "description": "Wrap ETH into {symbol}: after that, your balance and your {symbol} transfers are encrypted.",
+      "amountLabel": "Amount (ETH)",
+      "button": "Convert",
+      "invalidAmount": "Enter a valid ETH amount.",
+      "tooSmall": "The minimum is 0.000001 ETH.",
+      "tooMuch": "More than your ETH balance.",
+      "youReceive": "You receive {amount} for {eth} (rounded down to 0.000001 ETH).",
+      "ethBalance": "Your ETH: {amount}"
+    },
+    "privacy": {
+      "private": "Private: your {symbol} balance and every {symbol} transfer (amounts are encrypted).",
+      "public": "Public: amounts converted, claimed as prize or withdrawn to ETH. A single deposit followed by a full withdrawal hides little."
+    }
   }
 }

@@ -6,10 +6,10 @@ import { useAccount, usePublicClient } from "wagmi";
 
 import { rpsFactoryAbi } from "@/abi/rpsFactory";
 import { rpsMatchAbi } from "@/abi/rpsMatch";
-import { factoryContract, factoryDeployBlock } from "@/config/contracts";
+import { factoryContract, factoryDeployBlock, matchTemplates } from "@/config/contracts";
 import { usePageVisible } from "@/hooks/usePageVisible";
 import { cacheKey, loadCache, scanBackwardUntil } from "@/lib/matchCache";
-import { creationWindow, minimalProxyTarget } from "@/lib/matchValidation";
+import { creationWindow, isKnownTemplate, minimalProxyTarget } from "@/lib/matchValidation";
 
 const matchCreatedEvent = getAbiItem({ abi: rpsFactoryAbi, name: "MatchCreated" });
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
@@ -76,9 +76,10 @@ export async function findCreationBlock(
 /**
  * A match is ours if (agreed for milestone 3):
  *  a. it is in my matches cache (it came from our factory's logs), or
- *  b. its code is an EIP-1167 clone, c. of the factory's current template,
+ *  b. its code is an EIP-1167 clone, c. of one of our templates (NEXT_PUBLIC_MATCH_TEMPLATES, old and
+ *     new, or the factory's current one),
  *  d. whose factory() is our factory and creator() is set (only the factory can initialize a clone).
- * A clone of an older template (after setTemplate) is checked against its MatchCreated log instead.
+ * A clone of a template missing from the list is checked against its MatchCreated log instead.
  */
 async function checkMatch(client: PublicClient, address: Address, me: Address | undefined): Promise<KnownMatch> {
   // a. fast path
@@ -110,12 +111,12 @@ async function checkMatch(client: PublicClient, address: Address, me: Address | 
   if (typeof factory !== "string" || !same(factory, factoryContract.address)) return { status: "unknown" };
   if (typeof creator !== "string" || creator === zeroAddress) return { status: "unknown" };
 
-  // c. current template
-  if (typeof template === "string" && same(template, target)) {
+  // c. one of our templates
+  if (isKnownTemplate(target, matchTemplates, typeof template === "string" ? template : undefined)) {
     return { status: "valid", creationBlock: cachedCreationBlock(address, me) };
   }
 
-  // older template: the MatchCreated log decides
+  // template not listed: the MatchCreated log decides
   if (typeof acceptDeadline !== "bigint") return { status: "unknown" };
   const block = cachedCreationBlock(address, me) ?? (await findCreationBlock(client, address, Number(acceptDeadline)));
   return block !== undefined ? { status: "valid", creationBlock: block } : { status: "unknown" };

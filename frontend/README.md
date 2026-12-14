@@ -28,7 +28,9 @@ cp .env.example .env.local   # then fill in the values below
 |---|---|
 | `NEXT_PUBLIC_CHAIN_ID` | `11155111` (Sepolia, the only supported chain) |
 | `NEXT_PUBLIC_FACTORY_ADDRESS` | `RPSFactory` address on Sepolia |
-| `NEXT_PUBLIC_FACTORY_DEPLOY_BLOCK` | Factory deploy block: the first block scanned for `MatchCreated` logs |
+| `NEXT_PUBLIC_FACTORY_DEPLOY_BLOCK` | Factory deploy block: the first block scanned for `MatchCreated` logs (and for the wallet page's withdrawal logs) |
+| `NEXT_PUBLIC_CCWETH_ADDRESS` | Confidential prize token of this deployment (ERC-7984, ccWETH on Sepolia). Its name, symbol and decimals are read from the contract |
+| `NEXT_PUBLIC_MATCH_TEMPLATES` | Every `RPSMatch` template the factory has used, comma-separated (old ones first). A match is accepted if its clone points to one of them (or to the factory's current template). After `setTemplate`, keep the old template here, or its matches show "Unknown match" |
 | `NEXT_PUBLIC_INFURA_KEY` | Infura API key (HTTPS for reads and writes, WebSocket for live events) |
 | `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | WalletConnect / Reown project id |
 | `NEXT_PUBLIC_ENABLE_DEBUG` | `true` renders the developer page `/debug` (factory values, Zama encryption test). Anything else: 404 |
@@ -174,6 +176,42 @@ Notes:
 | `npm run typecheck` | Generates Next.js route types, then `tsc --noEmit` |
 | `npm test` | Vitest unit tests |
 | `npm run format` | Prettier |
-| `npm run abi` | Regenerates `src/abi/rpsFactory.ts` and `src/abi/rpsMatch.ts` from `../smartcontracts/out/*.json` (read only) |
+| `npm run abi` | Regenerates `src/abi/rpsFactory.ts`, `src/abi/rpsMatch.ts` and `src/abi/ccWETH.ts` from `../smartcontracts/out/*.json` (read only) |
 
 After any contract change: run `forge build` in `smartcontracts/`, then `npm run abi` here. Never edit `src/abi/` by hand.
+
+## Confidential prize (ccWETH)
+
+The winner of a Friction match can collect the prize two ways. "Claim rewards" opens a dialog with both:
+
+- **Claim ETH**: `claimRewards()`, unchanged.
+- **Claim ccWETH**: `claimRewardsConfidential()` (RPSMatch v2 only): the winner's share is wrapped into ccWETH
+  ("ConfiHAND Confidential WETH", ERC-7984, 6 decimals, 1 ccWETH = 1 ETH) and minted to the winner. The fee is
+  paid in ETH as before; a remainder below 0.000001 ETH is sent as ETH. Older (v1) matches show the ETH card
+  only, with a link to the wallet page. Whether a match supports it is read once from its `prizeWrapper()`.
+
+After the claim, the finished screen shows "Prize claimed in ETH" or "Prize claimed as ccWETH" (from the
+`RewardsClaimed` event; v1 matches have no claim event).
+
+**What is private and what is not:** the prize amount stays public (pool, fee and the amount wrapped are
+on-chain). Private: the ccWETH balance (only the holder can decrypt it) and every later ccWETH transfer.
+Withdrawing back to ETH makes the withdrawn amount public. A single deposit followed by a full withdrawal hides
+little.
+
+### Wallet page (`/wallet`)
+
+Zama React SDK token hooks, with `NEXT_PUBLIC_CCWETH_ADDRESS`:
+
+- **Balance**: hidden (`•••••• ccWETH`) until "Reveal" (`useConfidentialBalance`, user decryption). The first
+  reveal asks for one EIP-712 signature (no transaction); the SDK keeps the permit.
+- **Withdraw to ETH**: 2 wallet transactions. 1/2 `unwrap` (the whole balance handle for "Withdraw all", or an
+  encrypted amount, checked against the revealed balance), 2/2 `finalizeUnwrap` with the public decryption proof
+  (retried while the network is still decrypting). `useUnwrap` / `useUnwrapAll` / `useFinalizeUnwrap` work with
+  CcWETH as is (they never read an ERC-20 underlying).
+- **Pending withdrawals**: if the user leaves between the two steps, the request id is kept in localStorage
+  (`confihand:unwrap:{chainId}:{address}`) and found again in the `UnwrapRequested` logs (receiver = me) minus
+  `UnwrapFinalized`, then checked on-chain (`unwrapRequester(id) != 0`). "Finish withdrawal" runs step 2.
+  "Already finalized" (someone else finalized it) counts as done.
+- **Convert ETH to ccWETH**: `wrap(me)` with the ETH amount rounded down to 0.000001 ETH.
+- **Live updates**: one subscription to the ccWETH contract's events; transfers, wraps and withdrawals of the
+  connected account refresh the balance and the pending list. Nothing runs in a hidden tab.

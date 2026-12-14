@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { scanBackwardUntil } from "./matchCache";
 import { mergeLogs, summarizeLogs, type MatchLog } from "./matchLogs";
-import { blockLowerBound, creationWindow, minimalProxyTarget } from "./matchValidation";
+import { blockLowerBound, creationWindow, isKnownTemplate, minimalProxyTarget } from "./matchValidation";
 import { forgetMove, loadMove, moveStorageKey, outcomeFor, roundResult, saveMove } from "./moves";
 import { describeError, isNotReadyForDecryption } from "./zamaErrors";
 
@@ -223,5 +223,49 @@ describe("live events merged into the history", () => {
     const merged = mergeLogs(fetched, live);
     expect(summarizeLogs(merged).rounds.map((r) => r.round)).toEqual([1, 2]);
     expect(mergeLogs(merged, [...fetched, ...live])).toHaveLength(5);
+  });
+});
+
+describe("isKnownTemplate", () => {
+  const OLD = "0x370EF5766001af691335F565e88161263CB459BD" as Address;
+  const NEW = "0xB087241a51ABB5aa60dAbF5Fb9E8B9f9485C60E8" as Address;
+  const OTHER = "0x9999999999999999999999999999999999999999" as Address;
+
+  it("accepts every listed template, case-insensitively", () => {
+    expect(isKnownTemplate(OLD, [OLD, NEW], NEW)).toBe(true);
+    expect(isKnownTemplate(NEW.toLowerCase() as Address, [OLD, NEW], undefined)).toBe(true);
+  });
+
+  it("accepts the factory's current template even if not listed", () => {
+    expect(isKnownTemplate(OTHER, [OLD], OTHER)).toBe(true);
+  });
+
+  it("rejects anything else", () => {
+    expect(isKnownTemplate(OTHER, [OLD, NEW], NEW)).toBe(false);
+    expect(isKnownTemplate(OTHER, [OLD], undefined)).toBe(false);
+  });
+});
+
+describe("summarizeLogs: prize claim (RewardsClaimed, v2)", () => {
+  const log = (confidential: boolean): MatchLog => ({
+    eventName: "RewardsClaimed",
+    args: { winner: A, amount: 95n * 10n ** 14n, fee: 5n * 10n ** 14n, confidential },
+    blockNumber: 10n,
+    logIndex: 0,
+    transactionHash: `0x${"ab".repeat(32)}`,
+  });
+
+  it("records how the prize was claimed", () => {
+    expect(summarizeLogs([log(true)]).claim).toEqual({
+      winner: A,
+      amount: 95n * 10n ** 14n,
+      fee: 5n * 10n ** 14n,
+      confidential: true,
+    });
+    expect(summarizeLogs([log(false)]).claim?.confidential).toBe(false);
+  });
+
+  it("has no claim for a v1 match (no event)", () => {
+    expect(summarizeLogs([]).claim).toBeUndefined();
   });
 });

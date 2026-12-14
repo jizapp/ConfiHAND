@@ -1,4 +1,4 @@
-// Generates src/abi/rpsFactory.ts and src/abi/rpsMatch.ts (as const) from the Foundry build output.
+// Generates src/abi/rpsFactory.ts, src/abi/rpsMatch.ts and src/abi/ccWETH.ts (as const) from the Foundry build output.
 // Reads ../smartcontracts/out/*.json only; never writes outside frontend/.
 // Usage: npm run abi   (run `forge build` in smartcontracts/ first after any contract change)
 
@@ -14,6 +14,7 @@ const outDir = path.join(frontend, "src/abi");
 const targets = [
   { contract: "RPSFactory", exportName: "rpsFactoryAbi", file: "rpsFactory.ts" },
   { contract: "RPSMatch", exportName: "rpsMatchAbi", file: "rpsMatch.ts" },
+  { contract: "CcWETH", exportName: "ccWethAbi", file: "ccWETH.ts" },
 ];
 
 mkdirSync(outDir, { recursive: true });

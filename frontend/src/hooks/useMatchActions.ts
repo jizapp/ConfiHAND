@@ -56,5 +56,22 @@ export function useMatchActions(address: Address, onDone?: () => void) {
     return result;
   }
 
-  return { send, fund, isPending };
+  /** Prize as the confidential token (RPSMatch v2): the winner's share is wrapped, the fee paid in ETH. */
+  async function claimConfidential() {
+    const result = await run(
+      async () => {
+        const { request } = await simulateContract(wagmiConfig, {
+          ...contract,
+          functionName: "claimRewardsConfidential",
+          account: me,
+        });
+        return writeContract(wagmiConfig, request);
+      },
+      { success: "claimConfidentialSuccess" },
+    );
+    onDone?.();
+    return result;
+  }
+
+  return { send, fund, claimConfidential, isPending };
 }

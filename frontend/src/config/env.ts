@@ -7,6 +7,8 @@ const raw = {
   chainId: process.env.NEXT_PUBLIC_CHAIN_ID,
   factoryAddress: process.env.NEXT_PUBLIC_FACTORY_ADDRESS,
   factoryDeployBlock: process.env.NEXT_PUBLIC_FACTORY_DEPLOY_BLOCK,
+  ccwethAddress: process.env.NEXT_PUBLIC_CCWETH_ADDRESS,
+  matchTemplates: process.env.NEXT_PUBLIC_MATCH_TEMPLATES,
   infuraKey: process.env.NEXT_PUBLIC_INFURA_KEY,
   walletConnectProjectId: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID,
   enableDebug: process.env.NEXT_PUBLIC_ENABLE_DEBUG,
@@ -34,6 +36,17 @@ function parseAddress(name: string, value: string | undefined): Address {
   return getAddress(v);
 }
 
+/** Comma-separated addresses, at least one. Returned checksummed, without duplicates. */
+function parseAddressList(name: string, value: string | undefined): Address[] {
+  const list = required(name, value)
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean)
+    .map((v) => parseAddress(name, v));
+  if (list.length === 0) throw new Error(`${name} must list at least one address.`);
+  return [...new Set(list)];
+}
+
 function parseBlock(name: string, value: string | undefined): bigint {
   const v = required(name, value);
   if (!/^\d+$/.test(v)) throw new Error(`${name}=${v} must be a block number.`);
@@ -46,6 +59,10 @@ export const env = {
   chainId: parseChainId(raw.chainId),
   factoryAddress: parseAddress("NEXT_PUBLIC_FACTORY_ADDRESS", raw.factoryAddress),
   factoryDeployBlock: parseBlock("NEXT_PUBLIC_FACTORY_DEPLOY_BLOCK", raw.factoryDeployBlock),
+  // confidential prize token of this deployment (ccWETH on Sepolia): name, symbol and decimals are read on-chain
+  ccwethAddress: parseAddress("NEXT_PUBLIC_CCWETH_ADDRESS", raw.ccwethAddress),
+  // every RPSMatch template ever used by the factory: clones of any of them are valid matches
+  matchTemplates: parseAddressList("NEXT_PUBLIC_MATCH_TEMPLATES", raw.matchTemplates),
   infuraHttpUrl: `https://sepolia.infura.io/v3/${infuraKey}`,
   infuraWsUrl: `wss://sepolia.infura.io/ws/v3/${infuraKey}`,
   // Ethereum mainnet: ENS resolution only (read-only client in config/ens.ts, never in wagmi)

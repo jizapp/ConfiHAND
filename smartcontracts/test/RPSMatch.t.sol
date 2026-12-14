@@ -5,13 +5,15 @@ import { Vm } from "forge-std/Vm.sol";
 import { FhevmTest } from "forge-fhevm/src/FhevmTest.sol";
 import { fhevmExecutorAdd } from "@fhevm/host-contracts/addresses/FHEVMHostAddresses.sol";
 import { externalEuint8 } from "encrypted-types/EncryptedTypes.sol";
-import { FHE, euint16 } from "@fhevm/solidity/lib/FHE.sol";
+import { FHE, euint16, euint64 } from "@fhevm/solidity/lib/FHE.sol";
 import { ZamaConfig } from "@fhevm/solidity/config/ZamaConfig.sol";
 import { FHEVMExecutor } from "@fhevm/host-contracts/contracts/FHEVMExecutor.sol";
 
 import { IRPSFactory } from "../src/IRPSFactory.sol";
 import { RPSFactory } from "../src/RPSFactory.sol";
 import { RPSMatch } from "../src/RPSMatch.sol";
+import { CcWETH } from "../src/CcWETH.sol";
+import { Rejecter, FailingWrapper } from "./mocks/TestHelpers.sol";
 
 // Builds the handle returned by the mocked fheRand (see _mockRand). One call does both steps, because forge clears
 // transient storage between top-level calls: the transient grant from trivialEncrypt must be used in the same call.
@@ -39,6 +41,7 @@ contract RPSMatchTest is FhevmTest {
 
     RPSFactory factory;
     RPSMatch template;
+    CcWETH ccweth;
     MockRandSource randSource;
 
     address owner = makeAddr("owner");
@@ -52,7 +55,8 @@ contract RPSMatchTest is FhevmTest {
 
         vm.startPrank(owner);
         factory = new RPSFactory(treasury);
-        template = new RPSMatch(address(factory));
+        ccweth = new CcWETH();
+        template = new RPSMatch(address(factory), address(ccweth)); // v2: confidential claim on
         factory.setTemplate(address(template));
         vm.stopPrank();
 
@@ -609,5 +613,234 @@ contract RPSMatchTest is FhevmTest {
 
         m.cancelExpired();
         assertEq(uint8(m.state()), uint8(RPSMatch.State.Cancelled));
+    }
+
+    // ================================================================ Confidential claim (RPSMatch v2 + ccWETH)
+
+    // ---------------------------------------------------------------- claim helpers
+
+    // Friction match with `seed` in the pool, won 3-0 by alice
+    function _wonFriction(uint256 seed) internal returns (RPSMatch m) {
+        m = _createMatch(IRPSFactory.Mode.Friction, seed);
+        _acceptAndStart(m);
+        _playRound(m, PAPER, ROCK);
+        _playRound(m, PAPER, ROCK);
+        _playRound(m, PAPER, ROCK);
+        assertEq(m.winner(), alice);
+    }
+
+    // new template with another prize wrapper: only matches created after this use it
+    function _useTemplate(address wrapper) internal returns (RPSMatch t) {
+        t = new RPSMatch(address(factory), wrapper);
+        vm.prank(owner);
+        factory.setTemplate(address(t));
+    }
+
+    function _ccBalance(address user) internal returns (uint64) {
+        return decrypt(ccweth.confidentialBalanceOf(user));
+    }
+
+    // ---------------------------------------------------------------- claim tests
+
+    // 1. winner share wrapped to the winner, fee in ETH to the treasury, events, no second claim
+    function test_claimConfidential_wrapsWinnerShare() public {
+        uint256 seed = 1 ether;
+        RPSMatch m = _wonFriction(seed);
+        uint256 fee = seed * m.feeBps() / 10_000;
+        uint256 net = seed - fee;
+        uint256 treasuryBefore = treasury.balance;
+        uint256 aliceBefore = alice.balance;
+
+        vm.prank(bob);
+        vm.expectRevert(bytes("not winner"));
+        m.claimRewardsConfidential();
+
+        vm.expectEmit(true, false, false, true, address(ccweth));
+        emit CcWETH.Wrapped(alice, net);
+        vm.expectEmit(true, false, false, true, address(m));
+        emit RPSMatch.RewardsClaimed(alice, net, fee, true);
+        vm.prank(alice);
+        m.claimRewardsConfidential();
+
+        assertEq(alice.balance, aliceBefore, "no ETH to the winner: no dust");
+        assertEq(treasury.balance - treasuryBefore, fee, "fee in ETH");
+        assertEq(address(ccweth).balance, net, "winner share held by the wrapper");
+        assertEq(address(m).balance, 0);
+        assertEq(m.pool(), 0);
+        assertEq(_ccBalance(alice), uint64(net / 1e12), "ccWETH minted to the winner");
+
+        vm.prank(alice);
+        vm.expectRevert(bytes("no rewards"));
+        m.claimRewardsConfidential();
+        vm.prank(alice);
+        vm.expectRevert(bytes("no rewards"));
+        m.claimRewards();
+    }
+
+    // 2. plain claim unchanged, now emits RewardsClaimed(..., false); no confidential claim afterwards
+    function test_claimRewards_unchanged_emitsEvent() public {
+        uint256 seed = 1 ether;
+        RPSMatch m = _wonFriction(seed);
+        uint256 fee = seed * m.feeBps() / 10_000;
+        uint256 aliceBefore = alice.balance;
+
+        vm.expectEmit(true, false, false, true, address(m));
+        emit RPSMatch.RewardsClaimed(alice, seed - fee, fee, false);
+        vm.prank(alice);
+        m.claimRewards();
+        assertEq(alice.balance - aliceBefore, seed - fee);
+        assertEq(address(ccweth).balance, 0, "nothing wrapped");
+
+        vm.prank(alice);
+        vm.expectRevert(bytes("no rewards"));
+        m.claimRewardsConfidential();
+    }
+
+    // 3. dust below WRAP_RATE goes to the winner in ETH, only the multiple is wrapped
+    function test_claimConfidential_dustPaidInEth() public {
+        uint256 seed = 1 ether + 123;
+        RPSMatch m = _wonFriction(seed);
+        uint256 fee = seed * m.feeBps() / 10_000;
+        uint256 net = seed - fee;
+        uint256 dust = net % m.WRAP_RATE();
+        assertGt(dust, 0, "test needs dust");
+        uint256 aliceBefore = alice.balance;
+
+        vm.expectEmit(true, false, false, true, address(ccweth));
+        emit CcWETH.Wrapped(alice, net - dust);
+        vm.expectEmit(true, false, false, true, address(m));
+        emit RPSMatch.RewardsClaimed(alice, net, fee, true);
+        vm.prank(alice);
+        m.claimRewardsConfidential();
+
+        assertEq(alice.balance - aliceBefore, dust, "dust in ETH");
+        assertEq(address(ccweth).balance, net - dust);
+        assertEq(_ccBalance(alice), uint64((net - dust) / 1e12));
+        assertEq(m.rewardOwed(), 0);
+        assertEq(address(m).balance, 0);
+    }
+
+    // 4. treasury rejects the fee: confidential claim still works, fee kept in feeOwed for sweepFee
+    function test_claimConfidential_treasuryRejects_feeOwed() public {
+        Rejecter rej = new Rejecter();
+        rej.setAccepting(true); // accepts the creation fee
+        vm.prank(owner);
+        factory.setTreasury(address(rej));
+
+        uint256 seed = 1 ether;
+        RPSMatch m = _wonFriction(seed);
+        uint256 fee = seed * m.feeBps() / 10_000;
+        rej.setAccepting(false);
+
+        vm.prank(alice);
+        m.claimRewardsConfidential();
+
+        assertEq(m.feeOwed(), fee);
+        assertEq(address(m).balance, fee, "only the fee stays in the match");
+        assertEq(_ccBalance(alice), uint64((seed - fee) / 1e12));
+
+        rej.setAccepting(true);
+        m.sweepFee();
+        assertEq(m.feeOwed(), 0);
+        assertEq(address(m).balance, 0);
+    }
+
+    // 5. wrapper fails: the whole claim reverts, pool intact, plain claim still works
+    function test_claimConfidential_wrapperFails_revertsAll() public {
+        _useTemplate(address(new FailingWrapper()));
+        uint256 seed = 1 ether;
+        RPSMatch m = _wonFriction(seed);
+        uint256 fee = seed * m.feeBps() / 10_000;
+        uint256 treasuryBefore = treasury.balance;
+
+        vm.prank(alice);
+        vm.expectRevert(bytes("wrapper down"));
+        m.claimRewardsConfidential();
+
+        assertEq(m.pool(), seed, "pool intact");
+        assertEq(m.feeOwed(), 0);
+        assertEq(treasury.balance, treasuryBefore, "fee not paid");
+
+        uint256 aliceBefore = alice.balance;
+        vm.prank(alice);
+        m.claimRewards();
+        assertEq(alice.balance - aliceBefore, seed - fee);
+        assertEq(treasury.balance - treasuryBefore, fee);
+    }
+
+    // 6. template deployed with wrapper 0: confidential claim off, plain claim works
+    function test_claimConfidential_off_whenNoWrapper() public {
+        _useTemplate(address(0));
+        uint256 seed = 1 ether;
+        RPSMatch m = _wonFriction(seed);
+        assertEq(address(m.prizeWrapper()), address(0));
+
+        vm.prank(alice);
+        vm.expectRevert(bytes("confidential claim off"));
+        m.claimRewardsConfidential();
+
+        vm.prank(alice);
+        m.claimRewards();
+        assertEq(m.pool(), 0);
+    }
+
+    // 7. clones read prizeWrapper from their template's code: frozen per template
+    function test_prizeWrapper_frozenPerTemplate() public {
+        assertEq(template.WRAP_RATE(), ccweth.rate(), "WRAP_RATE == wrapper rate");
+        RPSMatch oldMatch = _createMatch(IRPSFactory.Mode.Friction, 1 ether);
+        assertEq(address(oldMatch.prizeWrapper()), address(ccweth));
+
+        CcWETH other = new CcWETH();
+        _useTemplate(address(other));
+        RPSMatch newMatch = _createMatch(IRPSFactory.Mode.Friction, 1 ether);
+
+        assertEq(address(newMatch.prizeWrapper()), address(other));
+        assertEq(address(oldMatch.prizeWrapper()), address(ccweth), "existing match unchanged");
+    }
+
+    // 8. Enjoy winner: nothing to claim either way
+    function test_claimConfidential_enjoy_noRewards() public {
+        RPSMatch m = _createMatch(IRPSFactory.Mode.Enjoy, 0);
+        _acceptAndStart(m);
+        _playRound(m, PAPER, ROCK);
+        _playRound(m, PAPER, ROCK);
+        _playRound(m, PAPER, ROCK);
+
+        vm.prank(alice);
+        vm.expectRevert(bytes("no rewards"));
+        m.claimRewardsConfidential();
+    }
+
+    // end to end: Friction match won, confidential claim, the winner user-decrypts the balance and unwraps all
+    function test_e2e_confidentialClaim_decryptAndUnwrapAll() public {
+        (, uint256 aliceKey) = makeAddrAndKey("alice");
+        uint256 seed = 0.01 ether;
+        RPSMatch m = _wonFriction(seed);
+        uint256 net = seed - seed * m.feeBps() / 10_000; // 0.0095 ETH
+
+        vm.prank(alice);
+        m.claimRewardsConfidential();
+
+        // the winner reveals the balance with a signed user-decryption request
+        euint64 bal = ccweth.confidentialBalanceOf(alice);
+        uint256 clearBal = userDecrypt(euint64.unwrap(bal), alice, address(ccweth), signUserDecrypt(aliceKey, address(ccweth)));
+        assertEq(clearBal, 9500, "0.0095 ccWETH");
+        assertEq(clearBal * 1e12, net);
+
+        // withdraw all: unwrap the balance handle, then anyone finalizes with the public decryption proof
+        vm.prank(alice);
+        bytes32 requestId = ccweth.unwrap(alice, alice, bal);
+        assertEq(ccweth.unwrapRequester(requestId), alice);
+
+        bytes32[] memory handles = new bytes32[](1);
+        handles[0] = requestId;
+        (uint256[] memory clear,) = publicDecrypt(handles);
+        assertEq(clear[0], 9500);
+        uint256 aliceBefore = alice.balance;
+        ccweth.finalizeUnwrap(requestId, uint64(clear[0]), buildDecryptionProof(requestId, abi.encode(uint64(clear[0]))));
+
+        assertEq(alice.balance - aliceBefore, net, "ETH back");
+        assertEq(address(ccweth).balance, 0);
+        assertEq(_ccBalance(alice), 0);
     }
 }

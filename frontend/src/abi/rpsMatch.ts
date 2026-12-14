@@ -9,6 +9,11 @@ export const rpsMatchAbi = [
         "name": "factory_",
         "type": "address",
         "internalType": "address"
+      },
+      {
+        "name": "prizeWrapper_",
+        "type": "address",
+        "internalType": "address"
       }
     ],
     "stateMutability": "nonpayable"
@@ -33,6 +38,19 @@ export const rpsMatchAbi = [
   {
     "type": "function",
     "name": "MIN_CONTRIBUTION",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "WRAP_RATE",
     "inputs": [],
     "outputs": [
       {
@@ -113,6 +131,13 @@ export const rpsMatchAbi = [
   {
     "type": "function",
     "name": "claimRewards",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "claimRewardsConfidential",
     "inputs": [],
     "outputs": [],
     "stateMutability": "nonpayable"
@@ -422,6 +447,19 @@ export const rpsMatchAbi = [
   },
   {
     "type": "function",
+    "name": "prizeWrapper",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "contract IPrizeWrapper"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "resolveRound",
     "inputs": [
       {
@@ -721,6 +759,37 @@ export const rpsMatchAbi = [
         "type": "bytes",
         "indexed": false,
         "internalType": "bytes"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "RewardsClaimed",
+    "inputs": [
+      {
+        "name": "winner",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "amount",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      },
+      {
+        "name": "fee",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      },
+      {
+        "name": "confidential",
+        "type": "bool",
+        "indexed": false,
+        "internalType": "bool"
       }
     ],
     "anonymous": false

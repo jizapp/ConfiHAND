@@ -161,6 +161,7 @@ function MatchContent({ address, creationBlock }: { address: Address; creationBl
                 move={move}
                 reveal={reveal}
                 lastRound={rounds.at(-1)}
+                claim={logs.summary.claim}
               />
             </motion.div>
           )}

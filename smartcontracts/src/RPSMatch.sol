@@ -5,6 +5,7 @@ import { FHE, euint8, euint16, externalEuint8 } from "@fhevm/solidity/lib/FHE.so
 import { ZamaConfig } from "@fhevm/solidity/config/ZamaConfig.sol";
 
 import { IRPSFactory } from "./IRPSFactory.sol";   // Mode enum + treasury() (sweepFee sends to the CURRENT treasury)
+import { IPrizeWrapper } from "./IPrizeWrapper.sol"; // confidential prize: wrap(winner) payable
 
 // Does NOT inherit ZamaEthereumConfig: its constructor never runs in a clone.
 contract RPSMatch {
@@ -18,8 +19,11 @@ contract RPSMatch {
     event RoundResolved(uint16 indexed round, uint8 result, uint8 winsA, uint8 winsB);
     event MatchFinished(address indexed winner);
     event MatchCancelled();
+    event RewardsClaimed(address indexed winner, uint256 amount, uint256 fee, bool confidential); // amount = winner share after fee
 
     address public immutable factory;   // immutables live in code: shared by all clones
+    IPrizeWrapper public immutable prizeWrapper;   // frozen per template; address(0) = confidential claim off
+    uint256 public constant WRAP_RATE = 1e12;      // wei per wrapped unit: must equal prizeWrapper's rate()
     bool    private initialized;
 
     address public creator;             // organizer; plays only if named as playerA or playerB
@@ -55,8 +59,9 @@ contract RPSMatch {
     uint256 public constant MIN_CONTRIBUTION = 0.001 ether; // stops 1-wei spam taking the 50 slots
     uint16  public maxRounds;           // from the factory, frozen at creation: reached with no winner = match cancelled
 
-    constructor(address factory_) {
+    constructor(address factory_, address prizeWrapper_) {
         factory = factory_;
+        prizeWrapper = IPrizeWrapper(prizeWrapper_);
         initialized = true;             // lock the template itself
     }
 
@@ -247,19 +252,41 @@ contract RPSMatch {
 
     // Friction: the app fee is taken only when there is a winner
     function claimRewards() external {
+        (uint256 net, uint256 fee) = _takePool();
+        (bool ok, ) = winner.call{value: net}("");
+        // TODO (later enhancement): rewardOwed is locked for now. Add claimRewards(address to)
+        // so a winner whose address can't receive ETH can collect it to another address.
+        if (!ok) rewardOwed = net;                        // winner can't receive ETH: skip, never revert (fee still paid)
+        emit RewardsClaimed(winner, net, fee, false);
+    }
+
+    // Friction: same as claimRewards, but the winner share is wrapped into the confidential prize token
+    // (ccWETH on Sepolia) minted to the winner. The fee is still paid in ETH. The amount stays public.
+    // If the wrapper reverts, the whole claim reverts and nothing changes: claimRewards() still works.
+    function claimRewardsConfidential() external {
+        require(address(prizeWrapper) != address(0), "confidential claim off");
+        (uint256 net, uint256 fee) = _takePool();
+        uint256 dust = net % WRAP_RATE;                    // < 0.000001 ETH: the wrapper only takes multiples
+        prizeWrapper.wrap{value: net - dust}(winner);
+        if (dust > 0) {
+            (bool ok, ) = winner.call{value: dust}("");
+            if (!ok) rewardOwed = dust;                    // same rule as claimRewards
+        }
+        emit RewardsClaimed(winner, net, fee, true);
+    }
+
+    // shared by both claims: checks, pool zeroed, fee paid to the treasury (or kept in feeOwed)
+    function _takePool() internal returns (uint256 net, uint256 fee) {
         require(state == State.Finished && winner != address(0) && msg.sender == winner, "not winner");
         require(pool > 0, "no rewards");                 // Enjoy mode, or already claimed
         uint256 amount = pool;
         pool = 0;                                          // zero before sending
-        uint256 fee = amount * feeBps / 10_000;
+        fee = amount * feeBps / 10_000;
         if (fee > 0) {
             (bool f, ) = treasury.call{value: fee}("");
             if (!f) feeOwed += fee;                        // never block the winner: keep the fee for sweepFee()
         }
-        (bool ok, ) = winner.call{value: amount - fee}("");
-        // TODO (later enhancement): rewardOwed is locked for now. Add claimRewards(address to)
-        // so a winner whose address can't receive ETH can collect it to another address.
-        if (!ok) rewardOwed = amount - fee;               // winner can't receive ETH: skip, never revert (fee still paid)
+        net = amount - fee;
     }
 
     // anyone: sends a fee the treasury rejected to the factory's CURRENT treasury

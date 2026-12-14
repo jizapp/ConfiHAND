@@ -1,4 +1,6 @@
-import { BaseError, ContractFunctionRevertedError } from "viem";
+import { BaseError, ContractFunctionRevertedError, decodeErrorResult, type Hex } from "viem";
+
+import { ccWethAbi } from "@/abi/ccWETH";
 
 // Every error a user can see. Each key has a message in messages/*.json under "Errors".
 export const ERROR_KEYS = [
@@ -40,6 +42,14 @@ export const ERROR_KEYS = [
   "decryptionFailed",
   "decryptionTimeout",
   "handlesNotFound",
+  // confidential prize (ccWETH): claim and wallet page
+  "confidentialClaimOff",
+  "wrapperUnavailable",
+  "withdrawalAlreadyDone",
+  "nothingToWithdraw",
+  "amountEncryptionFailed",
+  "withdrawDecryptionFailed",
+  "balanceDecryptionFailed",
   "unknown",
 ] as const;
 
@@ -88,6 +98,7 @@ const REVERT_REASONS: Record<string, ErrorKey> = {
   // RPSMatch: money out
   "not winner": "noRewards",
   "no rewards": "noRewards",
+  "confidential claim off": "confidentialClaimOff",
   "not cancelled": "noRefund",
   "nothing to refund": "noRefund",
   "refund failed": "transferFailed",
@@ -101,11 +112,31 @@ const REVERT_REASONS: Record<string, ErrorKey> = {
   "maxRounds must be at least 1": "invalidAdminValue",
 };
 
-// Custom errors raised by the Zama libraries inside RPSMatch (proof checks).
+// Custom errors raised by the Zama libraries inside RPSMatch (proof checks), and by CcWETH.
 const CUSTOM_ERRORS: Record<string, ErrorKey> = {
   InvalidKMSSignatures: "invalidProof",
   SenderNotAllowedToUseHandle: "invalidProof",
+  // CcWETH.wrap, also when it reverts inside RPSMatch.claimRewardsConfidential (the claim then reverts)
+  ZeroAmount: "wrapperUnavailable",
+  NotMultipleOfRate: "wrapperUnavailable",
+  TotalSupplyOverflow: "wrapperUnavailable",
+  ERC7984InvalidReceiver: "wrapperUnavailable",
+  // CcWETH unwrap / finalizeUnwrap
+  InvalidUnwrapRequest: "withdrawalAlreadyDone",
+  EthTransferFailed: "transferFailed",
+  ERC7984ZeroBalance: "nothingToWithdraw",
+  ERC7984UnauthorizedUseOfEncryptedAmount: "invalidProof",
 };
+
+/** Name of a CcWETH custom error in revert data that another ABI could not decode (nested revert). */
+export function ccWethErrorName(data: Hex | undefined): string | undefined {
+  if (!data || data.length < 10) return undefined;
+  try {
+    return decodeErrorResult({ abi: ccWethAbi, data }).errorName;
+  } catch {
+    return undefined;
+  }
+}
 
 // Error names from viem / wagmi (checked on every error in the cause chain).
 const NAMED_ERRORS: Record<string, ErrorKey> = {
@@ -115,6 +146,8 @@ const NAMED_ERRORS: Record<string, ErrorKey> = {
   ConnectorChainMismatchError: "wrongNetwork",
   ConnectorNotConnectedError: "notConnected",
   ConnectorAccountNotFoundError: "notConnected",
+  // Zama SDK (wallet page): the user closed the signature / transaction prompt
+  SigningRejectedError: "userRejected",
 };
 
 export function revertReasonToKey(reason: string): ErrorKey | undefined {
@@ -160,7 +193,8 @@ export function errorToKey(error: unknown): ErrorKey {
         const key = revertReasonToKey(reverted.reason);
         if (key) return key;
       }
-      const errorName = reverted.data?.errorName;
+      // decoded with the called contract's ABI, else with CcWETH's (a wrapper revert inside the claim)
+      const errorName = reverted.data?.errorName ?? ccWethErrorName(reverted.raw);
       if (errorName && CUSTOM_ERRORS[errorName]) return CUSTOM_ERRORS[errorName];
     }
   }

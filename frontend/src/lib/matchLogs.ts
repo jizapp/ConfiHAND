@@ -52,6 +52,14 @@ export type MatchLog =
       logIndex: number;
       transactionHash: Hex;
     }
+  | {
+      // RPSMatch v2 only (v1 matches have no claim event)
+      eventName: "RewardsClaimed";
+      args: { winner?: Address; amount?: bigint; fee?: bigint; confidential?: boolean };
+      blockNumber: bigint;
+      logIndex: number;
+      transactionHash: Hex;
+    }
   | { eventName: string; args: unknown; blockNumber: bigint; logIndex: number; transactionHash: Hex };
 
 export type RoundRecord = {
@@ -67,6 +75,9 @@ export type RoundRecord = {
 
 export type Sponsor = { address: Address; amount: bigint };
 
+/** How the prize was claimed (RewardsClaimed, v2 matches): `amount` = winner's share after the fee. */
+export type ClaimRecord = { winner: Address; amount: bigint; fee: bigint; confidential: boolean };
+
 export type LogSummary = {
   /** handles to decrypt, by round (RoundReady) */
   roundReady: Record<number, { handleA: Hex; handleB: Hex }>;
@@ -76,6 +87,8 @@ export type LogSummary = {
   sponsors: Sponsor[];
   /** last human player who moved in each round (MoveSubmitted with player != 0) */
   lastMover: Record<number, Address>;
+  /** the prize claim, once claimed (v2 matches only) */
+  claim?: ClaimRecord;
 };
 
 export function logId(log: Pick<MatchLog, "transactionHash" | "logIndex">): string {
@@ -99,6 +112,7 @@ export function summarizeLogs(logs: MatchLog[]): LogSummary {
   const revealed = new Map<number, RoundRecord>();
   const sponsors = new Map<string, Sponsor>();
   const lastMover: Record<number, Address> = {};
+  let claim: ClaimRecord | undefined;
 
   for (const log of logs) {
     switch (log.eventName) {
@@ -130,6 +144,18 @@ export function summarizeLogs(logs: MatchLog[]): LogSummary {
         if (round !== undefined && prev) revealed.set(round, { ...prev, result, winsA, winsB });
         break;
       }
+      case "RewardsClaimed": {
+        const { winner, amount, fee, confidential } = log.args as {
+          winner?: Address;
+          amount?: bigint;
+          fee?: bigint;
+          confidential?: boolean;
+        };
+        if (winner && amount !== undefined && fee !== undefined && confidential !== undefined) {
+          claim = { winner, amount, fee, confidential };
+        }
+        break;
+      }
       case "Funded": {
         const { sponsor, amount } = log.args as { sponsor?: Address; amount?: bigint };
         if (sponsor && amount !== undefined) {
@@ -147,5 +173,6 @@ export function summarizeLogs(logs: MatchLog[]): LogSummary {
     rounds: [...revealed.values()].sort((x, y) => x.round - y.round),
     sponsors: [...sponsors.values()].sort((x, y) => (y.amount > x.amount ? 1 : y.amount < x.amount ? -1 : 0)),
     lastMover,
+    claim,
   };
 }

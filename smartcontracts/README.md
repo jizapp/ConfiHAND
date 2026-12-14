@@ -5,9 +5,13 @@ Generated from the design doc (final version, 2026-12-02). Code is unchanged fro
 ## Files
 - `src/IRPSFactory.sol`: shared Mode enum (`Enjoy`, `Friction`) and `treasury()`. Solo is not a mode: `playerB == address(0)`
 - `src/RPSFactory.sol`: factory, fees, admin, `createMatch` (EIP-1167 clones)
-- `src/RPSMatch.sol`: one clone per match (moves, resolveRound, rewards, refunds)
-- `test/RPSMatch.t.sol`: local tests (forge-fhevm)
-- `script/Deploy.s.sol`: deployment script (reads `.env`)
+- `src/RPSMatch.sol`: one clone per match (moves, resolveRound, rewards, refunds); v2 adds the confidential claim (`claimRewardsConfidential`)
+- `src/CcWETH.sol`: ccWETH, "ConfiHAND Confidential WETH": ERC-7984 confidential token wrapping native ETH (prize of the confidential claim)
+- `src/IPrizeWrapper.sol`: `wrap(address to) payable`, what `RPSMatch` needs from the prize wrapper
+- `test/RPSMatch.t.sol`, `test/CcWETH.t.sol`: local tests (forge-fhevm); `test/mocks/`: test helpers
+- `script/DeployAll.s.sol`: full fresh deployment: CcWETH + factory + template (reads `.env`)
+- `script/Deploy.s.sol`: factory + template only, optional prize wrapper (reads `.env`)
+- `script/DeployCcWETH.s.sol`: adds CcWETH + a v2 template to an existing factory (reads `.env`)
 - `script/CreateMatch.s.sol`: testing script: creates a match (two players or Solo), then the players accept
 - `client/`: TypeScript testing client (Zama SDK): plays encrypted moves and resolves rounds on the match in `MATCH_ADDRESS` (two players or Solo)
 - `.env.example`: configuration template (chain, treasury, fees); copy it to `.env`
@@ -31,7 +35,21 @@ Requirements: [Foundry](https://book.getfoundry.sh/getting-started/installation)
 
 4. Run the tests:
 
+   All tests (44: `test/RPSMatch.t.sol` + `test/CcWETH.t.sol`):
+
+       forge test -vv
+
+   Match tests only (30: the game, plus the confidential claim and the end-to-end ccWETH test):
+
        forge test --match-path test/RPSMatch.t.sol -vv
+
+   ccWETH token tests only (14: wrap, unwrap, finalize):
+
+       forge test --match-path test/CcWETH.t.sol -vv
+
+   One test by name:
+
+       forge test --match-test test_e2e_confidentialClaim_decryptAndUnwrapAll -vv
 
    The tests use [forge-fhevm](https://github.com/zama-ai/forge-fhevm): it deploys the real FHEVM host contracts on the local chain (id 31337), so moves are encrypted, submitted, publicly decrypted and resolved as on-chain.
 
@@ -68,9 +86,36 @@ Solo (`playerB == address(0)`, the blockchain plays B):
 The Solo tests mock `FHE.randEuint16()` with `vm.mockCall` on the executor's `fheRand`, so the blockchain's move is known in advance.
 The mocked handle is a trivial encryption made by `MockRandSource` (in the test file) and granted to the match. The match still runs `FHE.rem` and the cast, and the plaintext database tracks the value.
 
+Confidential claim (RPSMatch v2, template deployed with the CcWETH address):
+- `test_claimConfidential_wrapsWinnerShare`: winner share minted as ccWETH, fee in ETH to the treasury, `Wrapped` and `RewardsClaimed(..., true)` emitted; non-winner gets "not winner"; a second claim of either kind gets "no rewards"
+- `test_claimRewards_unchanged_emitsEvent`: plain ETH claim as before, emits `RewardsClaimed(..., false)`; a confidential claim afterwards gets "no rewards"
+- `test_claimConfidential_dustPaidInEth`: the part below 1e12 wei goes to the winner in ETH, only the multiple is wrapped
+- `test_claimConfidential_treasuryRejects_feeOwed`: treasury rejects the fee: the claim still works, the fee goes to `feeOwed`, then `sweepFee`
+- `test_claimConfidential_wrapperFails_revertsAll`: broken wrapper: the whole claim reverts, pool intact, `claimRewards` still works
+- `test_claimConfidential_off_whenNoWrapper`: template with wrapper 0: "confidential claim off", `claimRewards` works
+- `test_prizeWrapper_frozenPerTemplate`: `WRAP_RATE == ccWETH.rate()`; clones read `prizeWrapper` from their template, existing matches keep theirs after `setTemplate`
+- `test_claimConfidential_enjoy_noRewards`: Enjoy winner gets "no rewards"
+- `test_e2e_confidentialClaim_decryptAndUnwrapAll`: 0.01 ETH Friction match, confidential claim, the winner user-decrypts 0.0095 ccWETH, unwraps the balance handle, finalize sends 0.0095 ETH back
+
+## Tests (`test/CcWETH.t.sol`)
+- `test_metadata`: name, symbol `ccWETH`, 6 decimals, rate 1e12
+- `test_wrap_mintsEncryptedBalance`: wrap mints the right encrypted balance (user decryption) and total supply; wrap to another address
+- `test_wrap_zeroOrNotMultiple_reverts`: `ZeroAmount`, `NotMultipleOfRate`, zero receiver
+- `test_plainTransfer_reverts`: plain ETH transfer reverts "use wrap"
+- `test_unwrap_withInputProof_thenFinalize`: encrypted amount unwrapped, burnt at request, anyone finalizes, ETH to the receiver, `UnwrapFinalized` emitted
+- `test_unwrap_emitsUnwrapRequested`: `UnwrapRequested` with the receiver
+- `test_unwrapAll_withBalanceHandle`: "withdraw all" with the balance handle
+- `test_unwrap_handleNotAllowed_reverts`: someone else's balance handle cannot be used
+- `test_unwrap_zeroReceiver_reverts`: receiver 0 reverts
+- `test_finalizeTwice_reverts`: second finalize and unknown request id: `InvalidUnwrapRequest`
+- `test_finalize_forgedProof_reverts`: valid proof with another amount, and a non-KMS signature, both revert; the request stays pending
+- `test_unwrap_moreThanBalance_burnsZero`: burns 0, finalize sends 0 wei
+- `test_operator_canUnwrap_nonOperatorCannot`: operator unwraps for the holder; non-operator and expired operator revert
+- `test_finalize_receiverRejectsEth_revertsAndCanRetry`: receiver rejects ETH: finalize reverts, request kept, retry works
+
 ## Build check
 Compiled with `forge build`: solc 0.8.27 (optimizer 800 runs, evmVersion cancun), @fhevm/solidity 0.11.1, @openzeppelin/contracts 5.1.0, @openzeppelin/confidential-contracts 0.4.0. No compiler errors.
-Runtime size (`forge build --sizes`): RPSFactory 5,145 bytes, RPSMatch 12,828 bytes (limit 24,576).
+Runtime size (`forge build --sizes`): RPSFactory 5,078 bytes, RPSMatch v2 14,511 bytes, CcWETH 9,824 bytes (limit 24,576).
 
 Compile checks from the doc:
 - `FHE.toBytes32(euint8)` exists in 0.11.1, so no `euint8.unwrap` needed.
@@ -78,7 +123,7 @@ Compile checks from the doc:
 
 ## Deploy
 
-Deployment uses the Foundry script `script/Deploy.s.sol`.
+A full deployment uses the Foundry script `script/DeployAll.s.sol`. Every contract is new: nothing from an older deployment is reused, and matches of an older factory are not shown by a frontend pointed at the new one.
 
 ### 1. Configure `.env`
 
@@ -89,7 +134,7 @@ Then fill in `.env`:
 | Variable | Required | Meaning |
 |---|---|---|
 | `NETWORK` | yes | Label of the selected chain: `sepolia` or `local` |
-| `CHAIN_ID` | yes | `11155111` (Sepolia), `31337` (local anvil) or `1` (mainnet). The script stops if the RPC is on another chain |
+| `CHAIN_ID` | yes | `11155111` (Sepolia) or `31337` (local anvil). The script stops if the RPC is on another chain |
 | `RPC_URL` | yes | RPC endpoint of that chain |
 | `DEPLOYER_PRIVATE_KEY` | yes | Account that pays the gas and becomes the factory owner |
 | `TREASURY_ADDRESS` | yes | Receives the creation fees and Friction fees. Default `0x000…000` (zero address): the factory deploys but stays inactive until the owner calls `setTreasury` |
@@ -103,7 +148,7 @@ Then fill in `.env`:
 | `PLAYER1_PRIVATE_KEY` | no (testing) | Key of player 1: signs `accept()` and `submitMove()`. Test wallets only |
 | `PLAYER2_PRIVATE_KEY` | no (testing) | Key of player 2: signs `accept()` and `submitMove()`. Test wallets only |
 
-Only chains known to `ZamaConfig` are accepted: 1, 11155111, 31337. `.env` is git-ignored: never commit it.
+`DeployAll` accepts only 11155111 and 31337. Mainnet (1) is refused: there the prize token must be Zama's cWETH behind an adapter, not ccWETH (see the confidential claim spec, section A.5). `.env` is git-ignored: never commit it.
 
 ### 2. Run the deploy
 
@@ -113,44 +158,71 @@ Forge reads `.env` by itself inside the script. Load it in the shell too, so `$R
 
 Simulate first (nothing is sent to the chain):
 
-    forge script script/Deploy.s.sol:Deploy --rpc-url $RPC_URL
+    forge script script/DeployAll.s.sol:DeployAll --rpc-url $RPC_URL
 
 Deploy without contract verification (default):
 
-    forge script script/Deploy.s.sol:Deploy --rpc-url $RPC_URL --broadcast
+    forge script script/DeployAll.s.sol:DeployAll --rpc-url $RPC_URL --broadcast
 
-Deploy and verify the contracts on Etherscan (needs `ETHERSCAN_API_KEY`; not possible on a local chain):
+Deploy and verify the contracts on Etherscan (needs `ETHERSCAN_API_KEY`; not possible on a local chain; verification publishes the source code):
 
-    forge script script/Deploy.s.sol:Deploy --rpc-url $RPC_URL --broadcast --verify --etherscan-api-key $ETHERSCAN_API_KEY
+    forge script script/DeployAll.s.sol:DeployAll --rpc-url $RPC_URL --broadcast --verify --etherscan-api-key $ETHERSCAN_API_KEY
+
+> **Note: add `--slow` if the deployer is a smart account (EIP-7702).** If the deployer address was upgraded to a smart account (e.g. MetaMask "smart account"; `cast code <DEPLOYER> --rpc-url $RPC_URL` starts with `0xef0100`), Sepolia nodes accept only one pending transaction at a time for it. Without `--slow`, forge sends the transactions back to back and the node rejects the next ones with `in-flight transaction limit reached for delegated accounts`. `--slow` waits for each transaction to be mined before sending the next:
+>
+>     forge script script/DeployAll.s.sol:DeployAll --rpc-url $RPC_URL --broadcast --slow
+>
+> If a deploy already stopped on this error, finish it without redeploying what was already mined: `--resume` sends only the transactions not yet sent, from `broadcast/DeployAll.s.sol/<chainId>/run-latest.json`:
+>
+>     forge script script/DeployAll.s.sol:DeployAll --rpc-url $RPC_URL --broadcast --resume --slow
 
 The script, in order:
-1. checks `.env` (`MAX_ROUNDS` > 0) and that `RPC_URL` is on `CHAIN_ID`
-2. deploys `RPSFactory(TREASURY_ADDRESS)`
-3. deploys `RPSMatch(factory)` as the template and calls `factory.setTemplate(template)`
-4. calls `setFees` / `setMaxRounds` only if `.env` differs from the constructor defaults
-5. calls `transferOwnership(OWNER_ADDRESS)` if set (last step: the deployer loses admin rights)
-6. prints the addresses, and a warning if the factory is not active (zero treasury)
+1. checks `.env` (chain, `MAX_ROUNDS` > 0, fee caps) and that `RPC_URL` is on `CHAIN_ID`, before sending anything
+2. deploys `CcWETH` (no constructor arguments)
+3. deploys `RPSFactory(TREASURY_ADDRESS)`
+4. deploys `RPSMatch(factory, ccWETH)` as the template and calls `factory.setTemplate(template)`
+5. calls `setFees` / `setMaxRounds` only if `.env` differs from the constructor defaults
+6. calls `transferOwnership(OWNER_ADDRESS)` if set (last step: the deployer loses admin rights)
+7. checks the template points to ccWETH with the same rate, then prints the addresses for `.env` and the frontend, and a warning if the factory is not active (zero treasury)
 
 ### 3. After the deploy
 
-Copy the two printed lines into `.env`:
+Copy the printed lines into `smartcontracts/.env`:
 
     FACTORY_ADDRESS=0x...
     TEMPLATE_ADDRESS=0x...
+    CCWETH_ADDRESS=0x...
+
+and into `frontend/.env.local` (replace the old values):
+
+    NEXT_PUBLIC_FACTORY_ADDRESS=0x...
+    NEXT_PUBLIC_FACTORY_DEPLOY_BLOCK=...     # block read before the deploy: safe first block for the MatchCreated scan
+    NEXT_PUBLIC_CCWETH_ADDRESS=0x...
+    NEXT_PUBLIC_MATCH_TEMPLATES=0x...        # only the new template: the old factory is no longer used
 
 If `TREASURY_ADDRESS` was the zero address, activate the factory from the owner account (after `source .env` again, so `$FACTORY_ADDRESS` is set):
 
     cast send $FACTORY_ADDRESS "setTreasury(address)" <TREASURY> --rpc-url $RPC_URL --private-key $DEPLOYER_PRIVATE_KEY
     cast call $FACTORY_ADDRESS "isActive()(bool)" --rpc-url $RPC_URL    # true
 
-The transactions are saved in `broadcast/Deploy.s.sol/<chainId>/run-latest.json`.
+The transactions are saved in `broadcast/DeployAll.s.sol/<chainId>/run-latest.json`.
 
 To verify later a deployment made without `--verify`:
 
+    forge verify-contract <CCWETH_ADDRESS> src/CcWETH.sol:CcWETH --chain sepolia --etherscan-api-key $ETHERSCAN_API_KEY
     forge verify-contract <FACTORY_ADDRESS> src/RPSFactory.sol:RPSFactory --chain sepolia \
       --constructor-args $(cast abi-encode "constructor(address)" <TREASURY_ADDRESS>) --etherscan-api-key $ETHERSCAN_API_KEY
     forge verify-contract <TEMPLATE_ADDRESS> src/RPSMatch.sol:RPSMatch --chain sepolia \
-      --constructor-args $(cast abi-encode "constructor(address)" <FACTORY_ADDRESS>) --etherscan-api-key $ETHERSCAN_API_KEY
+      --constructor-args $(cast abi-encode "constructor(address,address)" <FACTORY_ADDRESS> <CCWETH_ADDRESS>) --etherscan-api-key $ETHERSCAN_API_KEY
+
+### Confidential prize claim (ccWETH)
+
+`RPSMatch` v2 adds `claimRewardsConfidential()`: the winner's share is wrapped into **ccWETH** (`src/CcWETH.sol`, "ConfiHAND Confidential WETH", ERC-7984, 6 decimals, 1 unit = 1e12 wei) and minted to the winner; the fee is still paid in ETH; dust below 1e12 wei goes to the winner in ETH. `claimRewards()` (plain ETH) is unchanged. The amount claimed stays public; the ccWETH balance and later transfers are encrypted. The wrapper address is an immutable constructor argument of the template (`RPSMatch(factory, prizeWrapper)`, `address(0)` = option off), so it is frozen per template.
+
+### Other deploy scripts
+
+- `script/Deploy.s.sol`: factory + template only, no CcWETH. The template gets `PRIZE_WRAPPER_ADDRESS` from `.env` (empty = confidential claim off). Same commands as above with `script/Deploy.s.sol:Deploy`.
+- `script/DeployCcWETH.s.sol`: keeps an existing factory (`FACTORY_ADDRESS`, `DEPLOYER_PRIVATE_KEY` must be its owner): deploys `CcWETH` (or reuses `CCWETH_ADDRESS` if set), deploys `RPSMatch(FACTORY_ADDRESS, ccWETH)`, calls `factory.setTemplate`. Existing matches keep their old code; the frontend then needs both templates in `NEXT_PUBLIC_MATCH_TEMPLATES` (printed by the script). Commands: `forge script script/DeployCcWETH.s.sol:DeployCcWETH --rpc-url $RPC_URL` (simulate), then add `--broadcast`.
 
 ### Local deploy (anvil)
 
@@ -158,9 +230,9 @@ To verify later a deployment made without `--verify`:
     # .env: NETWORK=local, CHAIN_ID=31337, RPC_URL=http://localhost:8545,
     #       DEPLOYER_PRIVATE_KEY = one of the keys anvil prints
     source .env
-    forge script script/Deploy.s.sol:Deploy --rpc-url $RPC_URL --broadcast
+    forge script script/DeployAll.s.sol:DeployAll --rpc-url $RPC_URL --broadcast
 
-A plain anvil chain has no FHEVM contracts: deploying and creating matches works, but encrypted moves need the FHEVM host contracts (see `dependencies/forge-fhevm-eba2324/deploy-local.sh`).
+A plain anvil chain has no FHEVM contracts: deploying and creating matches works, but encrypted moves, ccWETH wrap/unwrap and the confidential claim need the FHEVM host contracts (see `dependencies/forge-fhevm-eba2324/deploy-local.sh`).
 
 ## Test match (create + accept)
 
