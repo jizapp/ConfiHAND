@@ -1,10 +1,12 @@
 "use client";
 
 import { GoogleAnalytics } from "@next/third-parties/google";
+import { Cookie } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { env } from "@/config/env";
 import {
   type AnalyticsConsent,
@@ -46,27 +48,35 @@ export function Analytics() {
   return <ConsentBanner />;
 }
 
+/**
+ * Centered modal popup. Refusing is as easy as accepting: same-size buttons, and closing it
+ * (X or Escape) counts as a refusal. A click outside doesn't close it, so it can't be missed.
+ */
 function ConsentBanner() {
   const t = useTranslations("Analytics");
   return (
-    <div
-      role="dialog"
-      aria-live="polite"
-      aria-label={t("title")}
-      className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 shadow-lg backdrop-blur"
-    >
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-3 text-sm sm:flex-row sm:items-center">
-        <p className="flex-1 text-muted-foreground">{t("message")}</p>
-        <div className="flex shrink-0 gap-2">
-          <Button size="sm" variant="outline" onClick={() => writeConsent("denied")}>
+    <Dialog open onOpenChange={(open) => !open && writeConsent("denied")}>
+      <DialogContent
+        closeLabel={t("refuse")}
+        className="sm:max-w-md"
+        onPointerDownOutside={(e) => e.preventDefault()}
+        onInteractOutside={(e) => e.preventDefault()}
+      >
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Cookie className="size-5 text-primary" aria-hidden />
+            {t("title")}
+          </DialogTitle>
+          <DialogDescription className="pt-2 leading-relaxed">{t("message")}</DialogDescription>
+        </DialogHeader>
+        <div className="grid grid-cols-2 gap-3">
+          <Button variant="outline" onClick={() => writeConsent("denied")}>
             {t("refuse")}
           </Button>
-          <Button size="sm" onClick={() => writeConsent("granted")}>
-            {t("accept")}
-          </Button>
+          <Button onClick={() => writeConsent("granted")}>{t("accept")}</Button>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
