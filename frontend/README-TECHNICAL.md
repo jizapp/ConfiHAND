@@ -150,12 +150,13 @@ Requirements: Docker 23 or later with Compose v2 (`docker compose version`). Nod
 
 Notes:
 
+- **Production server:** see [DEPLOYMENT.md](DEPLOYMENT.md) (Nginx, HTTPS, confihand.com).
 - **Values are fixed at build time.** `.env.local` is passed to `npm run build` as a Docker build secret: the
   `NEXT_PUBLIC_*` values are inlined into the bundle, and the file itself is not copied into the image. After
   changing `.env.local`, rebuild with `docker compose up --build -d`; a restart alone keeps the old values.
-- **Port.** To serve on another host port, change the left side of `"3000:3000"` in `docker-compose.yml`
-  (e.g. `"8080:3000"`), then add that origin (`http://localhost:8080`) to the Infura origin allowlist; Reown
-  already accepts `localhost` on any port.
+- **Port.** The container is published on `127.0.0.1` only. To serve on another host port, set
+  `HOST_PORT=8080` in a `.env` file next to `docker-compose.yml`, then add that origin
+  (`http://localhost:8080`) to the Infura origin allowlist; Reown already accepts `localhost` on any port.
 - **Without Compose:**
 
   ```bash

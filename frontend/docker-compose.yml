@@ -7,8 +7,10 @@ services:
       secrets:
         - env_local
     image: confihand-frontend
+    # Published on localhost only: on a server, Nginx is the public entry point (see DEPLOYMENT.md).
+    # HOST_PORT (default 3000) can be set in a .env file next to this file.
     ports:
-      - "3000:3000"
+      - "127.0.0.1:${HOST_PORT:-3000}:3000"
     restart: unless-stopped
 
 secrets:
