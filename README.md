@@ -11,9 +11,9 @@ Rock, Paper, Scissors on the blockchain, where your move stays secret until both
 
 In a normal on-chain game, everything sent to the blockchain is public: the second player could see the first player's move and pick the winning answer. ConfiHAND solves this with [Zama FHEVM](https://docs.zama.ai/protocol) (fully homomorphic encryption). Each move is encrypted in the player's browser and stays encrypted on-chain. When both moves are in, they are revealed together and the round is scored.
 
-ConfiHAND also uses Zama's on-chain encrypted randomness to let you play **Solo against the blockchain**. Each round, the contract draws a random move that is encrypted as soon as it is created: nobody can see or predict it, not even the contract owner, until it is revealed with yours.
+ConfiHAND also uses **Zama's on-chain encrypted randomness** to let you play **Solo against the blockchain**. Each round, the contract draws a random move that is encrypted as soon as it is created: nobody can see or predict it, not even the contract owner, until it is revealed with yours.
 
-The winner of a match with a prize can claim the reward as plain ETH or as **ccWETH**, a confidential token (ERC-7984) whose balance only its holder can see. ccWETH is a test token we created on Sepolia for testing; on mainnet it can be replaced by Zama's official cWETH.
+The winner of a match with a prize can claim the reward as plain ETH or as **ccWETH**, a confidential token (**ERC-7984**) whose balance only its holder can see. ccWETH is a test token we created on Sepolia for testing; on mainnet it can be replaced by Zama's official cWETH.
 
 The app also has a **Wallet** page, where you can reveal your ccWETH balance (only you can decrypt it) and withdraw it back to ETH.
 
@@ -59,7 +59,7 @@ The usual order is:
 
 ## Built with
 
-- [Zama FHEVM](https://docs.zama.ai/protocol) for encrypted moves and the confidential token (ERC-7984)
+- [Zama FHEVM](https://docs.zama.ai/protocol) for encrypted moves and the confidential token (**ERC-7984**)
 - [Foundry](https://book.getfoundry.sh/) for the smart contracts
 - [Next.js](https://nextjs.org/), wagmi, viem and RainbowKit for the web app
 - Sepolia testnet
