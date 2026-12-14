@@ -22,6 +22,13 @@
     "testnet": "Beta version. Sepolia testnet only. Test ETH has no value.",
     "disclaimer": "This project is not audited, endorsed or operated by Zama. Use at your own risk."
   },
+  "Analytics": {
+    "title": "Analytics cookies",
+    "message": "We'd like to use Google Analytics to count visits and see which pages are used. It sets cookies and sends your browsing data on this site to Google. Nothing is collected unless you accept.",
+    "accept": "Accept",
+    "refuse": "Refuse",
+    "settings": "Cookie settings"
+  },
   "Network": {
     "wrong": "Your wallet is on the wrong network. ConfiHAND runs on Sepolia.",
     "switch": "Switch to Sepolia",

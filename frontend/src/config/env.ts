@@ -14,6 +14,7 @@ const raw = {
   enableDebug: process.env.NEXT_PUBLIC_ENABLE_DEBUG,
   fallbackRpcUrls: process.env.NEXT_PUBLIC_FALLBACK_RPC_URLS,
   fallbackMainnetRpcUrls: process.env.NEXT_PUBLIC_FALLBACK_MAINNET_RPC_URLS,
+  gaId: process.env.NEXT_PUBLIC_GA_ID,
 };
 
 const SEPOLIA_ID = 11155111;
@@ -53,6 +54,14 @@ function parseBlock(name: string, value: string | undefined): bigint {
   return BigInt(v);
 }
 
+/** Optional GA4 measurement id (G-XXXXXXXXXX). Empty = Google Analytics off. */
+function parseGaId(value: string | undefined): string | undefined {
+  const v = value?.trim();
+  if (!v) return undefined;
+  if (!/^G-[A-Z0-9]+$/.test(v)) throw new Error(`NEXT_PUBLIC_GA_ID=${v} must look like G-XXXXXXXXXX.`);
+  return v;
+}
+
 const infuraKey = required("NEXT_PUBLIC_INFURA_KEY", raw.infuraKey);
 
 export const env = {
@@ -72,4 +81,6 @@ export const env = {
   fallbackMainnetRpcUrls: parseRpcList("NEXT_PUBLIC_FALLBACK_MAINNET_RPC_URLS", raw.fallbackMainnetRpcUrls),
   walletConnectProjectId: required("NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID", raw.walletConnectProjectId),
   enableDebug: raw.enableDebug?.trim() === "true",
+  // Google Analytics: loaded only after the visitor accepts (components/Analytics.tsx)
+  gaId: parseGaId(raw.gaId),
 } as const;

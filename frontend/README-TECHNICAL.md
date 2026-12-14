@@ -34,6 +34,7 @@ cp .env.example .env.local   # then fill in the values below
 | `NEXT_PUBLIC_INFURA_KEY` | Infura API key (HTTPS for reads and writes, WebSocket for live events) |
 | `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` | WalletConnect / Reown project id |
 | `NEXT_PUBLIC_ENABLE_DEBUG` | `true` renders the developer page `/debug` (factory values, Zama encryption test). Anything else: 404 |
+| `NEXT_PUBLIC_GA_ID` | Optional. Google Analytics 4 measurement id (`G-XXXXXXXXXX`). Empty: no analytics, no consent banner. See [Google Analytics](#google-analytics) |
 
 `.env.local` is git-ignored. Never commit it. All these values are `NEXT_PUBLIC_*`: they are inlined into the
 browser bundle at build time, so never put a private key or any secret in them. After changing one, restart
@@ -88,6 +89,21 @@ retried elsewhere.
 
 To measure: set `NEXT_PUBLIC_ENABLE_DEBUG=true` and open `/debug`. The "RPC calls" card adds up the calls of
 every tab of the browser, by method, since its last reset (Zama SDK calls are not counted).
+
+#### Google Analytics
+
+Set `NEXT_PUBLIC_GA_ID` to the measurement id of a GA4 web data stream (Google Analytics > Admin > Data
+streams > Web) and rebuild. Then:
+
+- A consent banner (Accept / Refuse) is shown on the first visit. **Nothing is sent to Google and no cookie is
+  set before "Accept"**, as required in the EU (GDPR, ePrivacy).
+- The choice is kept in `localStorage` (`confihand.analytics-consent`). The footer link **Cookie settings**
+  shows the banner again. Refusing after accepting stops tracking on the open page and deletes the `_ga`
+  cookies.
+- Page views, including client-side navigation, are counted by GA4's enhanced measurement ("Page changes
+  based on browser history events", on by default in the data stream settings).
+- Code: `src/components/Analytics.tsx` (banner and `@next/third-parties` loader),
+  `src/lib/analyticsConsent.ts` (stored choice).
 
 #### About the WalletConnect (Reown) project id
 

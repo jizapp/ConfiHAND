@@ -22,6 +22,13 @@
     "testnet": "Version bêta. Réseau de test Sepolia uniquement. Les ETH de test n'ont aucune valeur.",
     "disclaimer": "Ce projet n'est ni audité, ni approuvé, ni exploité par Zama. Utilisation à tes propres risques."
   },
+  "Analytics": {
+    "title": "Cookies de mesure d'audience",
+    "message": "Nous aimerions utiliser Google Analytics pour compter les visites et voir quelles pages sont utilisées. Il dépose des cookies et envoie à Google tes données de navigation sur ce site. Rien n'est collecté si tu n'acceptes pas.",
+    "accept": "Accepter",
+    "refuse": "Refuser",
+    "settings": "Paramètres des cookies"
+  },
   "Network": {
     "wrong": "Ton portefeuille est sur le mauvais réseau. ConfiHAND fonctionne sur Sepolia.",
     "switch": "Passer sur Sepolia",

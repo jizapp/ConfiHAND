@@ -1,5 +1,7 @@
 import { useTranslations } from "next-intl";
 
+import { AnalyticsSettingsLink } from "@/components/Analytics";
+
 export function Footer() {
   const t = useTranslations("Footer");
   return (
@@ -9,6 +11,7 @@ export function Footer() {
         <p role="note" className="font-semibold text-foreground">
           {t("disclaimer")}
         </p>
+        <AnalyticsSettingsLink />
       </div>
     </footer>
   );
