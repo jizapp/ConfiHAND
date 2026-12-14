@@ -3,6 +3,8 @@
 **Rock, Paper, Scissors… shoot!**
 Now try it onchain with ConfiHAND, the confidential hand of the game.
 
+**▶ Play now: [https://confihand.com](https://confihand.com)** (Sepolia test network, with a wallet such as MetaMask)
+
 Rock, Paper, Scissors on the blockchain, where your move stays secret until both players have played.
 
 In a normal on-chain game, everything sent to the blockchain is public: the second player could see the first player's move and pick the winning answer. ConfiHAND solves this with [Zama FHEVM](https://docs.zama.ai/protocol) (fully homomorphic encryption). Each move is encrypted in the player's browser and stays encrypted on-chain. When both moves are in, they are revealed together and the round is scored.
