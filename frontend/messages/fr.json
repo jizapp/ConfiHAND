@@ -23,10 +23,10 @@
     "disclaimer": "Ce projet n'est ni audité, ni approuvé, ni exploité par Zama. Utilisation à tes propres risques."
   },
   "Analytics": {
-    "title": "Cookies de mesure d'audience",
-    "message": "Nous aimerions utiliser Google Analytics pour compter les visites et voir quelles pages sont utilisées. Il dépose des cookies et envoie à Google tes données de navigation sur ce site. Rien n'est collecté si tu n'acceptes pas.",
-    "accept": "Accepter",
-    "refuse": "Refuser",
+    "title": "Aide-nous à améliorer ConfiHAND",
+    "message": "Pouvons-nous compter ta visite avec Google Analytics (cookies) ? Rien n'est collecté si tu refuses.",
+    "accept": "Oui, j'aide",
+    "refuse": "Non merci",
     "settings": "Paramètres des cookies"
   },
   "Network": {
