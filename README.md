@@ -3,7 +3,9 @@
 **Rock, Paper, Scissors… shoot!**
 Now try it onchain with ConfiHAND, the confidential hand of the game.
 
-**▶ Play now: [https://confihand.com](https://confihand.com)** (Sepolia test network, with a wallet such as MetaMask)
+### ▶ [Play now at confihand.com](https://confihand.com)
+
+Challenge a friend or the blockchain itself, for free: connect a wallet such as MetaMask on the Sepolia test network, get test ETH from a Sepolia faucet, and play your first secret move in a minute.
 
 Rock, Paper, Scissors on the blockchain, where your move stays secret until both players have played.
 
