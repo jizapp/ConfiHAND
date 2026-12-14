@@ -28,6 +28,7 @@ import {
   STATE_CATCH_UP_MS,
   stateBehindHistory,
   waitingForRoundResult,
+  winnerSide,
 } from "@/lib/matchTexts";
 
 import { MainPanel } from "./MainPanel";
@@ -165,7 +166,12 @@ function MatchContent({ address, creationBlock }: { address: Address; creationBl
           )}
         </div>
         <aside className="flex flex-col gap-6">
-          <RoundHistory rounds={rounds} role={view.role} solo={view.solo} />
+          <RoundHistory
+            rounds={rounds}
+            role={view.role}
+            solo={view.solo}
+            matchWinner={view.screen === "finished" ? winnerSide(match.data) : null}
+          />
           {friction && (
             <SponsorPanel
               match={match.data}

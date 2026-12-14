@@ -1,6 +1,6 @@
 import { getAddress, isAddress, type Address } from "viem";
 
-import { DEFAULT_MAINNET_FALLBACKS, DEFAULT_SEPOLIA_FALLBACKS, parseRpcList } from "@/lib/rpcList";
+import { parseRpcList } from "@/lib/rpcList";
 
 // NEXT_PUBLIC_* values are inlined at build time: each one must be read with its literal name.
 const raw = {
@@ -50,13 +50,9 @@ export const env = {
   infuraWsUrl: `wss://sepolia.infura.io/ws/v3/${infuraKey}`,
   // Ethereum mainnet: ENS resolution only (read-only client in config/ens.ts, never in wagmi)
   infuraMainnetUrl: `https://mainnet.infura.io/v3/${infuraKey}`,
-  // public RPCs, tried in order only when Infura refuses (see lib/rpcList)
-  fallbackRpcUrls: parseRpcList("NEXT_PUBLIC_FALLBACK_RPC_URLS", raw.fallbackRpcUrls, DEFAULT_SEPOLIA_FALLBACKS),
-  fallbackMainnetRpcUrls: parseRpcList(
-    "NEXT_PUBLIC_FALLBACK_MAINNET_RPC_URLS",
-    raw.fallbackMainnetRpcUrls,
-    DEFAULT_MAINNET_FALLBACKS,
-  ),
+  // public RPCs from .env, tried in order only when Infura refuses (see lib/rpcList)
+  fallbackRpcUrls: parseRpcList("NEXT_PUBLIC_FALLBACK_RPC_URLS", raw.fallbackRpcUrls),
+  fallbackMainnetRpcUrls: parseRpcList("NEXT_PUBLIC_FALLBACK_MAINNET_RPC_URLS", raw.fallbackMainnetRpcUrls),
   walletConnectProjectId: required("NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID", raw.walletConnectProjectId),
   enableDebug: raw.enableDebug?.trim() === "true",
 } as const;

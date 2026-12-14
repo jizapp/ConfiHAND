@@ -18,7 +18,8 @@
     "fr": "Français"
   },
   "Footer": {
-    "testnet": "Beta version. Sepolia testnet only. Test ETH has no value."
+    "testnet": "Beta version. Sepolia testnet only. Test ETH has no value.",
+    "disclaimer": "This project is not audited, endorsed or operated by Zama. Use at your own risk."
   },
   "Network": {
     "wrong": "Your wallet is on the wrong network. ConfiHAND runs on Sepolia.",
@@ -389,7 +390,9 @@
       }
     },
     "history": {
-      "title": "Rounds",
+      "title": "Round history",
+      "player1": "Player 1",
+      "player2": "Player 2",
       "round": "Round {round}",
       "win": "You win",
       "lose": "You lose",

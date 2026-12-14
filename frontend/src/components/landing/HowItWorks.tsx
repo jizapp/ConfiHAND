@@ -5,16 +5,17 @@ import {
   EyeOff,
   LockKeyhole,
   PartyPopper,
-  ShieldCheck,
   Sparkles,
   Trophy,
 } from "lucide-react";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
 
 import { BlockchainAvatar } from "@/components/match/BlockchainAvatar";
 import { HandImage } from "@/components/match/HandImage";
 import { Link } from "@/i18n/navigation";
 import type { Move } from "@/lib/moves";
+import { cn } from "@/lib/utils";
 
 /** Rules with the hand images, how a round works, and the Zama encryption behind it. */
 export function HowItWorks() {
@@ -36,10 +37,10 @@ export function HowItWorks() {
   ] as const;
 
   return (
-    <div className="mt-10 flex w-full max-w-4xl flex-col gap-16">
+    <div className="mt-10 flex w-full max-w-4xl flex-col gap-10">
       <Divider />
-      {/* the rules */}
-      <div className="flex flex-col gap-5">
+      {/* the rules (target of the hero's first scroll, see HeroScrollSnap) */}
+      <div id="rules" className={cn(SECTION, "scroll-mt-24")}>
         <h2 className="text-2xl font-bold tracking-tight text-gray-700 sm:text-3xl dark:text-gray-300">
           {t("rulesTitle")}
         </h2>
@@ -88,7 +89,7 @@ export function HowItWorks() {
 
       <Divider />
       {/* a round, step by step */}
-      <div className="flex flex-col gap-5">
+      <div className={SECTION}>
         <h2 className="text-2xl font-bold tracking-tight text-gray-700 sm:text-3xl dark:text-gray-300">
           {t("stepsTitle")}
         </h2>
@@ -112,7 +113,7 @@ export function HowItWorks() {
 
       <Divider />
       {/* the two ways to play */}
-      <div className="flex flex-col gap-5">
+      <div className={SECTION}>
         <h2 className="text-2xl font-bold tracking-tight text-gray-700 sm:text-3xl dark:text-gray-300">
           {t("modesTitle")}
         </h2>
@@ -148,7 +149,7 @@ export function HowItWorks() {
 
       <Divider />
       {/* the two match modes */}
-      <div className="flex flex-col gap-5">
+      <div className={SECTION}>
         <h2 className="text-2xl font-bold tracking-tight text-gray-700 sm:text-3xl dark:text-gray-300">
           {t("gameModesTitle")}
         </h2>
@@ -178,9 +179,7 @@ export function HowItWorks() {
       <Divider />
       {/* the encryption behind it */}
       <div className="flex flex-col items-center gap-3 rounded-2xl border border-brand/30 bg-brand/5 p-6 sm:flex-row sm:items-start sm:text-left">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand text-brand-foreground [&_svg]:size-6">
-          <ShieldCheck />
-        </span>
+        <Image src="/images/logo/Purple_D.png" alt="" width={48} height={48} className="size-12 shrink-0" />
         <div className="flex flex-col gap-1.5">
           <h3 className="text-lg font-bold">{t("zamaTitle")}</h3>
           <p className="text-base text-muted-foreground">
@@ -284,12 +283,16 @@ function NoteTile({ art, title, body }: { art: React.ReactNode; title: string; b
   );
 }
 
-/** Section break: a line fading out at both ends, with a small brand diamond in the middle. */
+/** A "How it works" section: a light panel so each part stands apart (its cards stay white on it). */
+const SECTION = "flex flex-col gap-5 rounded-3xl bg-muted/60 p-5 sm:p-8";
+
+/** Section break: a line fading out at both ends, with the brand "D" fist mark in the middle. */
 function Divider() {
+  // extra room above the line only: the section before it ends further up, the next one starts close under it
   return (
-    <div className="flex items-center gap-3" aria-hidden>
+    <div className="mt-2 flex items-center gap-3 sm:mt-6" aria-hidden>
       <span className="h-px flex-1 bg-linear-to-r from-transparent to-border" />
-      <span className="size-2 rotate-45 rounded-[2px] bg-brand" />
+      <Image src="/images/logo/Purple_D.png" alt="" width={24} height={24} className="size-6 shrink-0" />
       <span className="h-px flex-1 bg-linear-to-l from-transparent to-border" />
     </div>
   );

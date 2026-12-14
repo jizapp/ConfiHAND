@@ -3,6 +3,8 @@
 Web app for ConfiHAND, an encrypted Rock Paper Scissors game on Zama fhEVM (Sepolia testnet).
 Next.js (App Router) + TypeScript, wagmi + viem + RainbowKit, Zama SDK v3, next-intl (EN/FR), Tailwind + shadcn/ui.
 
+> **Disclaimer:** This project is not audited, endorsed or operated by Zama. Use at your own risk.
+
 ## Setup
 
 ### Requirements
@@ -69,9 +71,10 @@ The key is shared by every visitor, so each open page must stay cheap. Reads are
 #### Public RPC fallbacks
 
 When Infura refuses a request (daily quota, rate limit, network error), the same request is retried on public
-Sepolia RPCs, in order: PublicNode, then Tenderly (ENS on mainnet: PublicNode). A revert or a wallet rejection is
-never retried elsewhere. Change the list with `NEXT_PUBLIC_FALLBACK_RPC_URLS` /
-`NEXT_PUBLIC_FALLBACK_MAINNET_RPC_URLS` (comma-separated https URLs, `off` to disable).
+Sepolia RPCs, in order, from `NEXT_PUBLIC_FALLBACK_RPC_URLS` (ENS on mainnet:
+`NEXT_PUBLIC_FALLBACK_MAINNET_RPC_URLS`). Both are required: comma-separated https URLs, `off` to disable;
+`.env.example` lists the tested ones (PublicNode, then Tenderly). A revert or a wallet rejection is never
+retried elsewhere.
 
 - Live events need the Infura WebSocket. While the subscription is down, the match page re-reads every 15 s
   instead of every 2.5 min, until the subscription has been stable for a minute.

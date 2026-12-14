@@ -18,7 +18,8 @@
     "fr": "Français"
   },
   "Footer": {
-    "testnet": "Version bêta. Réseau de test Sepolia uniquement. Les ETH de test n'ont aucune valeur."
+    "testnet": "Version bêta. Réseau de test Sepolia uniquement. Les ETH de test n'ont aucune valeur.",
+    "disclaimer": "Ce projet n'est ni audité, ni approuvé, ni exploité par Zama. Utilisation à tes propres risques."
   },
   "Network": {
     "wrong": "Ton portefeuille est sur le mauvais réseau. ConfiHAND fonctionne sur Sepolia.",
@@ -389,7 +390,9 @@
       }
     },
     "history": {
-      "title": "Manches",
+      "title": "Historique des manches",
+      "player1": "Joueur 1",
+      "player2": "Joueur 2",
       "round": "Manche {round}",
       "win": "Gagnée",
       "lose": "Perdue",

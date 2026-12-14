@@ -1,20 +1,16 @@
 // Public RPC fallbacks, used only when Infura refuses a request (429, quota, network error).
-// Checked on Sepolia: no key, browser CORS, eth_getLogs over 10,000 blocks.
-// Not used: Ankr (now requires an API key), 1RPC (eth_getLogs limited to 50 blocks), dRPC (Sepolia
+// The URLs come from .env (NEXT_PUBLIC_FALLBACK_RPC_URLS / NEXT_PUBLIC_FALLBACK_MAINNET_RPC_URLS).
+// Checked on Sepolia: PublicNode and Tenderly (no key, browser CORS, eth_getLogs over 10,000 blocks).
+// Not suitable: Ankr (now requires an API key), 1RPC (eth_getLogs limited to 50 blocks), dRPC (Sepolia
 // not on its free plan), rpc.sepolia.org (down).
-export const DEFAULT_SEPOLIA_FALLBACKS = [
-  "https://ethereum-sepolia-rpc.publicnode.com",
-  "https://sepolia.gateway.tenderly.co",
-] as const;
-export const DEFAULT_MAINNET_FALLBACKS = ["https://ethereum-rpc.publicnode.com"] as const;
 
 /**
- * Comma-separated list of https URLs. Unset or empty -> the defaults; "off" -> none.
+ * Comma-separated list of https URLs; "off" -> none. Required: unset or empty is an error.
  * Anything that is not an https URL is rejected, so a typo cannot silently send traffic elsewhere.
  */
-export function parseRpcList(name: string, value: string | undefined, defaults: readonly string[]): string[] {
+export function parseRpcList(name: string, value: string | undefined): string[] {
   const v = value?.trim();
-  if (!v) return [...defaults];
+  if (!v) throw new Error(`Missing ${name}: copy .env.example to .env.local and fill it in ("off" for none).`);
   if (v.toLowerCase() === "off") return [];
   return v
     .split(",")
